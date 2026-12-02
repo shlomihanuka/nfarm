@@ -1,1860 +1,1166 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html dir="rtl" lang="he">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Smart Commerce Search — V3 Demo R4 (חוות נעמי)</title>
-<style>
-/* ---- Mock WooCommerce store theme ---- */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-  direction: rtl;
-  background: #f8f5f0;
-  color: #1a1a1a;
-  min-height: 100vh;
-}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AI Smart Commerce Search — Demo</title>
+  <style>
+    /* ===== MINIMAL PAGE CHROME ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #f1f5f1;
+      color: #111827;
+      direction: rtl;
+      min-height: 100vh;
+    }
 
-/* Site header */
-.site-header {
-  background: #2d5016;
-  color: #fff;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
-}
-.site-header-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
-  height: 68px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.site-logo {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: #fff;
-  text-decoration: none;
-  flex-shrink: 0;
-  letter-spacing: -0.5px;
-}
-.site-logo span { color: #a3e635; }
-.site-nav {
-  display: flex;
-  gap: 4px;
-  flex: 1;
-  margin-inline-start: 16px;
-}
-.site-nav a {
-  color: rgba(255,255,255,0.82);
-  text-decoration: none;
-  font-size: 0.9rem;
-  padding: 6px 12px;
-  border-radius: 6px;
-  transition: background 0.15s, color 0.15s;
-}
-.site-nav a:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .site-header {
+      background: #1a7940;
+      color: white;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .site-logo { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .search-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 24px;
+      padding: 7px 18px;
+      color: white;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .search-trigger:hover { background: rgba(255,255,255,0.28); }
+    .search-trigger svg { width: 16px; height: 16px; flex-shrink: 0; }
 
-/* Search bar in header */
-.header-search {
-  flex: 1;
-  max-width: 380px;
-  position: relative;
-}
-.header-search input[type="search"] {
-  width: 100%;
-  padding: 9px 16px 9px 40px;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  background: rgba(255,255,255,0.14);
-  color: #fff;
-  outline: none;
-  direction: rtl;
-  font-family: inherit;
-  transition: background 0.15s;
-}
-.header-search input::placeholder { color: rgba(255,255,255,0.6); }
-.header-search input:focus { background: rgba(255,255,255,0.22); }
-.header-search-icon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: rgba(255,255,255,0.6);
-  pointer-events: none;
-}
-.header-search-icon svg { display: block; width: 16px; height: 16px; }
+    .main { max-width: 1200px; margin: 36px auto; padding: 0 20px; }
+    .hero {
+      background: white;
+      border-radius: 20px;
+      padding: 48px 32px;
+      text-align: center;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .hero h1 { font-size: 1.9rem; color: #111827; margin-bottom: 10px; font-weight: 700; }
+    .hero .sub { color: #6b7280; font-size: 1.05rem; margin-bottom: 28px; }
+    .hero-search {
+      display: flex;
+      max-width: 560px;
+      margin: 0 auto 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .hero-search:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .hero-search input[type="search"][name="s"] {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 13px 18px;
+      font-size: 1rem;
+      direction: rtl;
+      font-family: inherit;
+      color: #111827;
+      background: transparent;
+    }
+    .hero-search input::placeholder { color: #9ca3af; }
+    .hero-search button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 13px 22px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .hero-search button:hover { background: #1d4ed8; }
 
-.cart-btn {
-  background: rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.2);
-  color: #fff;
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: background 0.15s;
-  font-family: inherit;
-  flex-shrink: 0;
-}
-.cart-btn:hover { background: rgba(255,255,255,0.22); }
+    .search-hints { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    .hint-chip {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 5px 15px;
+      font-size: 0.84rem;
+      color: #374151;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .hint-chip:hover { background: #eff6ff; border-color: #93c5fd; color: #2563eb; }
 
-/* Hero banner */
-.hero {
-  background: linear-gradient(135deg, #3a6b1c 0%, #2d5016 50%, #1a3009 100%);
-  padding: 48px 24px;
-  text-align: center;
-  color: #fff;
-}
-.hero h1 {
-  font-size: 2rem;
-  font-weight: 800;
-  margin-bottom: 10px;
-  letter-spacing: -0.5px;
-}
-.hero p {
-  font-size: 1.05rem;
-  color: rgba(255,255,255,0.78);
-  max-width: 520px;
-  margin: 0 auto;
-}
+    .demo-note {
+      max-width: 560px;
+      margin: 24px auto 0;
+      padding: 12px 16px;
+      background: #fefce8;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: #78350f;
+      text-align: right;
+    }
+    .demo-note strong { color: #92400e; }
 
-/* Category strips */
-.main-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 32px 24px 60px;
-}
-.section-title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #2d5016;
-  margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.section-title::after {
-  content: '';
-  flex: 1;
-  height: 2px;
-  background: #e5e7eb;
-  border-radius: 2px;
-}
+    /* ===== DRAWER CSS ===== */
+    :root {
+      --asc-header-offset: 0px;
+      --asc-radius: 16px;
+      --asc-shadow: 0 12px 40px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.08);
+      --asc-blue: #2563eb;
+      --asc-blue-light: #eff6ff;
+      --asc-blue-mid: #dbeafe;
+      --asc-green: #16a34a;
+      --asc-red: #dc2626;
+      --asc-amber: #f59e0b;
+      --asc-gray-50: #f9fafb;
+      --asc-gray-100: #f3f4f6;
+      --asc-gray-200: #e5e7eb;
+      --asc-gray-400: #9ca3af;
+      --asc-gray-500: #6b7280;
+      --asc-gray-700: #374151;
+      --asc-gray-900: #111827;
+    }
 
-/* Fake product grid (behind the drawer) */
-.product-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 32px;
-}
-@media (max-width: 700px) {
-  .product-grid { grid-template-columns: repeat(2, 1fr); }
-  .hero h1 { font-size: 1.4rem; }
-  .site-nav { display: none; }
-}
-.fake-card {
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid #e5e7eb;
-}
-.fake-card-img {
-  height: 140px;
-  background: #f0ede6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.4rem;
-}
-.fake-card-body {
-  padding: 12px;
-}
-.fake-card-name {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #111;
-  margin-bottom: 4px;
-}
-.fake-card-price {
-  font-size: 0.9rem;
-  color: #2d5016;
-  font-weight: 700;
-}
+    .asc-drawer *, .asc-drawer *::before, .asc-drawer *::after { box-sizing: border-box; }
 
-/* Demo notice */
-.demo-notice {
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
-  border-radius: 8px;
-  padding: 10px 16px;
-  font-size: 0.82rem;
-  color: #92400e;
-  text-align: center;
-  margin-bottom: 24px;
-}
+    .asc-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.42);
+      z-index: 99998;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .asc-overlay.asc-visible { opacity: 1; pointer-events: auto; }
 
-/* ============================================================
-   DRAWER CSS
-   ============================================================ */
-:root {
-  --asc-header-offset: 0px;
-  --asc-radius: 16px;
-  --asc-shadow: 0 12px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08);
-  --asc-blue: #2563eb;
-  --asc-blue-light: #eff6ff;
-  --asc-blue-mid: #dbeafe;
-  --asc-green: #16a34a;
-  --asc-red: #dc2626;
-  --asc-amber: #f59e0b;
-  --asc-gray-50: #f9fafb;
-  --asc-gray-100: #f3f4f6;
-  --asc-gray-200: #e5e7eb;
-  --asc-gray-400: #9ca3af;
-  --asc-gray-500: #6b7280;
-  --asc-gray-700: #374151;
-  --asc-gray-900: #111827;
-}
-.asc-drawer *, .asc-drawer *::before, .asc-drawer *::after { box-sizing: border-box; }
-.asc-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.42); z-index: 99998;
-  opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
-}
-.asc-overlay.asc-visible { opacity: 1; pointer-events: auto; }
-.asc-drawer {
-  position: fixed;
-  top: var(--asc-header-offset);
-  left: 50%;
-  transform: translateX(-50%) translateY(-10px);
-  width: min(1240px, 92vw);
-  max-height: min(80vh, calc(100svh - var(--asc-header-offset) - 16px));
-  background: #ffffff;
-  border-radius: 0 0 var(--asc-radius) var(--asc-radius);
-  box-shadow: var(--asc-shadow);
-  z-index: 99999;
-  display: flex; flex-direction: column;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.22s ease, transform 0.22s ease;
-  direction: rtl;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-  color: var(--asc-gray-900);
-  line-height: 1.5; font-size: 16px;
-}
-.asc-drawer.asc-open {
-  opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0);
-}
-.asc-header {
-  display: flex; align-items: center; gap: 10px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--asc-gray-200); flex-shrink: 0;
-}
-.asc-search-input {
-  flex: 1; border: none; outline: none; font-size: 1.05rem;
-  line-height: 1.5; direction: rtl; background: transparent;
-  color: var(--asc-gray-900); font-family: inherit; min-width: 0;
-}
-.asc-search-input::placeholder { color: var(--asc-gray-400); }
-.asc-close-btn {
-  background: none; border: none; cursor: pointer; padding: 6px;
-  color: var(--asc-gray-500); display: flex; align-items: center;
-  justify-content: center; border-radius: 50%; transition: background 0.15s;
-  flex-shrink: 0; line-height: 0;
-}
-.asc-close-btn:hover { background: var(--asc-gray-100); color: var(--asc-gray-900); }
-.asc-close-btn svg { width: 20px; height: 20px; display: block; }
-.asc-ai-bar {
-  display: none; align-items: center; gap: 9px;
-  padding: 8px 20px;
-  background: var(--asc-blue-light); border-bottom: 1px solid var(--asc-blue-mid);
-  flex-shrink: 0; min-height: 36px;
-}
-.asc-ai-bar.asc-active { display: flex; }
-.asc-ai-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--asc-blue); flex-shrink: 0;
-  animation: asc-pulse 1.4s ease-in-out infinite;
-}
-.asc-ai-text { font-size: 0.82rem; color: var(--asc-blue); font-weight: 500; font-family: inherit; }
-@keyframes asc-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.38; transform: scale(0.75); }
-}
-.asc-status { padding: 6px 20px; font-size: 0.84rem; color: var(--asc-gray-500); flex-shrink: 0; }
-.asc-status:empty { display: none; }
-.asc-status.asc-error { color: var(--asc-red); }
+    .asc-drawer {
+      position: fixed;
+      top: var(--asc-header-offset);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      width: min(1240px, 92vw);
+      max-height: min(80vh, calc(100svh - var(--asc-header-offset) - 16px));
+      background: #ffffff;
+      border-radius: 0 0 var(--asc-radius) var(--asc-radius);
+      box-shadow: var(--asc-shadow);
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      direction: rtl;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      color: var(--asc-gray-900);
+      line-height: 1.5;
+      font-size: 16px;
+    }
+    .asc-drawer.asc-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
 
-/* ---- AI message area (shows assistant.message above results) ---- */
-.asc-ai-message {
-  display: none;
-  padding: 10px 20px;
-  background: linear-gradient(135deg, #f0f7ff 0%, #eff6ff 100%);
-  border-bottom: 1px solid var(--asc-blue-mid);
-  flex-shrink: 0;
-}
-.asc-ai-message.asc-visible { display: block; }
-.asc-ai-message-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #6366f1;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.asc-ai-message-text {
-  font-size: 0.88rem;
-  color: #1e3a8a;
-  line-height: 1.55;
-}
-.asc-ai-message-text.asc-streaming::after {
-  content: '▍';
-  display: inline-block;
-  color: var(--asc-blue);
-  margin-inline-start: 2px;
-  animation: asc-cursor-blink 0.75s step-end infinite;
-}
-@keyframes asc-cursor-blink {
-  0%, 100% { opacity: 1; } 50% { opacity: 0; }
-}
+    .asc-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--asc-gray-200);
+      flex-shrink: 0;
+    }
+    .asc-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      direction: rtl;
+      background: transparent;
+      color: var(--asc-gray-900);
+      font-family: inherit;
+      min-width: 0;
+    }
+    .asc-search-input::placeholder { color: var(--asc-gray-400); }
+    .asc-close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      color: var(--asc-gray-500);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background 0.15s;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+    .asc-close-btn:hover { background: var(--asc-gray-100); color: var(--asc-gray-900); }
+    .asc-close-btn svg { width: 20px; height: 20px; display: block; }
 
-.asc-results {
-  flex: 1; overflow-y: auto; overscroll-behavior: contain;
-  padding: 16px 20px;
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-content: start;
-}
-.asc-results:focus { outline: 2px solid var(--asc-blue); outline-offset: -2px; }
-.asc-show-more, .asc-no-results { grid-column: 1 / -1; }
-.asc-card {
-  display: flex; align-items: flex-start; gap: 12px; padding: 14px;
-  border: 1px solid var(--asc-gray-200); border-radius: 12px; background: #fff;
-  transition: box-shadow 0.15s, border-color 0.15s;
-}
-.asc-card:hover, .asc-card:focus-within {
-  border-color: #c7d2fe; box-shadow: 0 2px 10px rgba(37,99,235,0.09);
-}
-.asc-card-image {
-  width: 88px; height: 88px; object-fit: cover; border-radius: 8px;
-  flex-shrink: 0; background: var(--asc-gray-100); display: block; font-size: 2.2rem;
-  display: flex; align-items: center; justify-content: center;
-}
-.asc-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.asc-card-name { font-size: 0.95rem; font-weight: 600; color: var(--asc-gray-900); line-height: 1.3; }
-.asc-card-name a { color: inherit; text-decoration: none; }
-.asc-card-name a:hover { text-decoration: underline; }
-.asc-card-reason { font-size: 0.78rem; color: #6366f1; font-style: italic; line-height: 1.3; }
-.asc-card-price { font-size: 0.95rem; color: var(--asc-gray-700); font-weight: 600; }
-.asc-card-price ins { text-decoration: none; }
-.asc-card-price del { font-weight: 400; color: var(--asc-gray-400); font-size: 0.85em; margin-inline-start: 4px; }
-.asc-stock-badge {
-  display: inline-flex; align-items: center; font-size: 0.72rem; font-weight: 600;
-  padding: 2px 8px; border-radius: 20px; line-height: 1.4; width: fit-content;
-}
-.asc-stock-badge.in-stock  { background: #dcfce7; color: #15803d; }
-.asc-stock-badge.out-of-stock { background: #fee2e2; color: #b91c1c; }
-.asc-card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .asc-ai-bar {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 20px;
+      background: var(--asc-blue-light);
+      border-bottom: 1px solid var(--asc-blue-mid);
+      flex-shrink: 0;
+      min-height: 36px;
+    }
+    .asc-ai-bar.asc-active { display: flex; }
+    .asc-ai-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--asc-blue);
+      flex-shrink: 0;
+      animation: asc-pulse 1.4s ease-in-out infinite;
+    }
+    .asc-ai-text { font-size: 0.82rem; color: var(--asc-blue); font-weight: 500; font-family: inherit; }
+    @keyframes asc-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.38; transform: scale(0.75); }
+    }
 
-/* ---- Integrated qty + add-to-cart button ---- */
-.asc-integrated-btn {
-  display: flex;
-  align-items: stretch;
-  border-radius: 8px;
-  overflow: hidden;
-  flex: 1;
-  min-width: 0;
-  font-family: inherit;
-  min-height: 36px;
-}
-.asc-integrated-add {
-  flex: 1;
-  background: var(--asc-blue);
-  color: #fff;
-  border: none;
-  padding: 7px 14px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
-  text-align: center;
-  line-height: 1.4;
-  transition: background 0.15s;
-  min-width: 0;
-  white-space: nowrap;
-}
-.asc-integrated-add:hover:not(:disabled) { background: #1d4ed8; }
-.asc-integrated-add:disabled { opacity: 0.55; cursor: not-allowed; }
-.asc-integrated-add.asc-added { background: var(--asc-green); }
-.asc-integrated-add.asc-error  { background: var(--asc-red); }
-/* Stepper on the left of add button (RTL: DOM-order second = visually left) */
-.asc-integrated-stepper {
-  display: flex;
-  align-items: stretch;
-  background: #1d4ed8;
-  border-inline-start: 1px solid rgba(255,255,255,0.28);
-  flex-shrink: 0;
-}
-.asc-integrated-step-btn {
-  background: none;
-  border: none;
-  color: rgba(255,255,255,0.92);
-  padding: 0 9px;
-  font-size: 1.1rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 0.12s;
-  font-family: inherit;
-  min-width: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.asc-integrated-step-btn:hover { background: rgba(255,255,255,0.14); }
-.asc-integrated-step-btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-.asc-integrated-qty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 0.88rem;
-  font-weight: 700;
-  min-width: 22px;
-  pointer-events: none;
-  user-select: none;
-}
+    .asc-status {
+      padding: 6px 20px;
+      font-size: 0.84rem;
+      color: var(--asc-gray-500);
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+    .asc-status:empty { display: none; }
+    .asc-status.asc-error { color: var(--asc-red); }
 
-/* ---- אפשרויות button (products needing option selection) ---- */
-.asc-options-btn {
-  flex: 1;
-  background: #fff;
-  color: var(--asc-blue);
-  border: 1.5px solid var(--asc-blue);
-  border-radius: 8px;
-  padding: 7px 14px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
-  text-align: center;
-  line-height: 1.4;
-  transition: background 0.15s, color 0.15s;
-  white-space: nowrap;
-  min-height: 36px;
-}
-.asc-options-btn:hover { background: var(--asc-blue-light); }
+    .asc-results {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      align-content: start;
+    }
+    .asc-results:focus { outline: 2px solid var(--asc-blue); outline-offset: -2px; }
+    .asc-show-more, .asc-no-results { grid-column: 1 / -1; }
 
-.asc-card.asc-skeleton { pointer-events: none; }
-.asc-skeleton .asc-card-image, .asc-skel-line, .asc-skel-btn {
-  background: linear-gradient(270deg,#f0f0f0 25%,#e4e4e4 50%,#f0f0f0 75%);
-  background-size: 400% 100%; animation: asc-shimmer 1.7s ease-in-out infinite; border-radius: 6px;
-}
-.asc-skeleton .asc-card-image { border-radius: 8px; }
-.asc-skel-line { height: 13px; width: 80%; margin-bottom: 8px; display: block; }
-.asc-skel-line.asc-skel-sm { width: 50%; height: 10px; }
-.asc-skel-btn { height: 32px; margin-top: 6px; display: block; border-radius: 8px; }
-@keyframes asc-shimmer {
-  0%   { background-position: 200% center; }
-  100% { background-position: -200% center; }
-}
-.asc-show-more {
-  display: block; width: 100%; padding: 11px; background: none;
-  border: 1px dashed var(--asc-gray-200); border-radius: 10px;
-  color: var(--asc-blue); font-size: 0.88rem; font-weight: 600; cursor: pointer;
-  text-align: center; transition: background 0.15s, border-color 0.15s; font-family: inherit; margin-top: 4px;
-}
-.asc-show-more:hover { background: var(--asc-blue-light); border-color: #93c5fd; }
-.asc-no-results { color: var(--asc-gray-500); font-size: 0.9rem; padding: 28px 0; text-align: center; }
-.asc-chips {
-  display: none; flex-wrap: wrap; gap: 8px; padding: 12px 20px;
-  border-top: 1px solid var(--asc-gray-100); flex-shrink: 0;
-}
-.asc-chips.asc-visible { display: flex; }
-.asc-chip {
-  background: var(--asc-gray-100); border: 1px solid var(--asc-gray-200);
-  color: var(--asc-gray-700); font-size: 0.82rem; font-weight: 500;
-  border-radius: 20px; padding: 5px 14px; cursor: pointer;
-  transition: background 0.12s, border-color 0.12s, color 0.12s; font-family: inherit;
-  white-space: nowrap; line-height: 1.4;
-}
-.asc-chip:hover { background: var(--asc-blue-light); border-color: #93c5fd; color: var(--asc-blue); }
+    .asc-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--asc-gray-200);
+      border-radius: 12px;
+      background: #fff;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .asc-card:hover, .asc-card:focus-within { border-color: #c7d2fe; box-shadow: 0 2px 10px rgba(37,99,235,0.09); }
+    .asc-card-image {
+      width: 88px;
+      height: 88px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+      background: var(--asc-gray-100);
+      display: block;
+    }
+    .asc-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .asc-card-name { font-size: 0.95rem; font-weight: 600; color: var(--asc-gray-900); line-height: 1.3; font-family: inherit; }
+    .asc-card-name a { color: inherit; text-decoration: none; }
+    .asc-card-name a:hover { text-decoration: underline; }
+    .asc-card-reason { font-size: 0.78rem; color: #6366f1; font-style: italic; line-height: 1.3; font-family: inherit; }
+    .asc-card-price { font-size: 0.95rem; color: var(--asc-gray-700); font-weight: 600; font-family: inherit; }
+    .asc-card-price ins { text-decoration: none; }
+    .asc-card-price del { font-weight: 400; color: var(--asc-gray-400); font-size: 0.85em; margin-inline-start: 4px; }
+    .asc-card-weight-note { font-size: 0.75rem; color: var(--asc-amber); font-style: italic; font-family: inherit; }
+    .asc-stock-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      line-height: 1.4;
+      width: fit-content;
+      font-family: inherit;
+    }
+    .asc-stock-badge.in-stock { background: #dcfce7; color: #15803d; }
+    .asc-stock-badge.out-of-stock { background: #fee2e2; color: #b91c1c; }
+    .asc-variations { margin-top: 2px; }
+    .asc-variation-select {
+      font-size: 0.84rem;
+      padding: 4px 8px;
+      border: 1px solid var(--asc-gray-200);
+      border-radius: 6px;
+      margin-bottom: 4px;
+      display: block;
+      direction: rtl;
+      width: 100%;
+      max-width: 220px;
+      background: #fff;
+      color: var(--asc-gray-900);
+      font-family: inherit;
+    }
+    .asc-card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .asc-qty-wrapper { display: flex; align-items: center; border: 1px solid var(--asc-gray-200); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+    .asc-qty-btn {
+      background: var(--asc-gray-50);
+      border: none;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--asc-gray-700);
+      transition: background 0.12s;
+      line-height: 1;
+      font-family: inherit;
+    }
+    .asc-qty-btn:hover { background: var(--asc-gray-200); }
+    .asc-qty-input {
+      width: 36px;
+      text-align: center;
+      border: none;
+      outline: none;
+      font-size: 0.9rem;
+      -moz-appearance: textfield;
+      color: var(--asc-gray-900);
+      background: #fff;
+      font-family: inherit;
+    }
+    .asc-qty-input::-webkit-inner-spin-button,
+    .asc-qty-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .asc-add-btn {
+      flex: 1;
+      min-width: 80px;
+      background: var(--asc-blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      white-space: nowrap;
+      font-family: inherit;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .asc-add-btn:hover:not(:disabled) { background: #1d4ed8; }
+    .asc-add-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .asc-add-btn.asc-added { background: var(--asc-green); }
+    .asc-add-btn.asc-error { background: var(--asc-red); }
 
-/* ---- Focus rings ---- */
-.asc-integrated-add:focus-visible, .asc-close-btn:focus-visible,
-.asc-search-input:focus-visible, .asc-chip:focus-visible,
-.asc-show-more:focus-visible, .asc-options-btn:focus-visible {
-  outline: 2px solid var(--asc-blue); outline-offset: 2px;
-}
+    .asc-card.asc-skeleton { pointer-events: none; }
+    .asc-skeleton .asc-card-image,
+    .asc-skel-line,
+    .asc-skel-btn {
+      background: linear-gradient(270deg, #f0f0f0 25%, #e4e4e4 50%, #f0f0f0 75%);
+      background-size: 400% 100%;
+      animation: asc-shimmer 1.7s ease-in-out infinite;
+      border-radius: 6px;
+    }
+    .asc-skeleton .asc-card-image { border-radius: 8px; }
+    .asc-skel-line { height: 13px; width: 80%; margin-bottom: 8px; display: block; }
+    .asc-skel-line.asc-skel-sm { width: 50%; height: 10px; }
+    .asc-skel-btn { height: 32px; margin-top: 6px; display: block; border-radius: 8px; }
+    @keyframes asc-shimmer {
+      0%   { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
 
-/* ================================================================
-   R5 — Editorial connectors, promotions, inline substitutes
-   ================================================================ */
-.asc-connector {
-  grid-column: 1 / -1;
-  display: flex; align-items: center; gap: 10px;
-  padding: 4px 0; font-size: 0.78rem; color: var(--asc-gray-500);
-  font-style: italic; line-height: 1.45; font-family: inherit;
-  animation: asc-fade-in 0.2s ease;
-}
-.asc-connector::before, .asc-connector::after {
-  content: ''; flex: 1; height: 1px; background: var(--asc-gray-200);
-}
-.asc-connector.asc-guide {
-  font-size: 0.84rem; color: var(--asc-gray-700); font-style: normal;
-  font-weight: 500; padding: 2px 0 8px;
-}
-.asc-connector.asc-guide::before, .asc-connector.asc-guide::after { display: none; }
+    .asc-show-more {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      background: none;
+      border: 1px dashed var(--asc-gray-200);
+      border-radius: 10px;
+      color: var(--asc-blue);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s, border-color 0.15s;
+      font-family: inherit;
+      margin-top: 4px;
+    }
+    .asc-show-more:hover { background: var(--asc-blue-light); border-color: #93c5fd; }
+    .asc-no-results { color: var(--asc-gray-500); font-size: 0.9rem; padding: 28px 0; text-align: center; font-family: inherit; }
 
-.asc-promo-badge {
-  display: inline-flex; align-items: center; gap: 3px;
-  font-size: 0.7rem; font-weight: 700; padding: 2px 7px;
-  border-radius: 20px; background: #fef3c7; color: #92400e;
-  border: 1px solid #fcd34d; width: fit-content;
-  font-family: inherit; font-style: normal;
-}
-.asc-card.asc-promo { border-color: #fcd34d; background: #fffbeb; }
-.asc-card.asc-promo:hover, .asc-card.asc-promo:focus-within {
-  border-color: #f59e0b; box-shadow: 0 2px 10px rgba(245,158,11,0.14);
-}
+    .asc-chips {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--asc-gray-100);
+      flex-shrink: 0;
+    }
+    .asc-chips.asc-visible { display: flex; }
+    .asc-chip {
+      background: var(--asc-gray-100);
+      border: 1px solid var(--asc-gray-200);
+      color: var(--asc-gray-700);
+      font-size: 0.82rem;
+      font-weight: 500;
+      border-radius: 20px;
+      padding: 5px 14px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+      font-family: inherit;
+      white-space: nowrap;
+      line-height: 1.4;
+    }
+    .asc-chip:hover { background: var(--asc-blue-light); border-color: #93c5fd; color: var(--asc-blue); }
 
-.asc-card.asc-has-sub { grid-column: 1 / -1; flex-direction: column; }
-.asc-card-main { display: flex; align-items: flex-start; gap: 12px; }
-.asc-substitute-block {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--asc-gray-200);
-}
-.asc-substitute-label {
-  font-size: 0.72rem; font-weight: 700; color: var(--asc-green);
-  flex-shrink: 0; font-family: inherit; white-space: nowrap;
-}
-.asc-substitute-info { flex: 1; min-width: 120px; }
-.asc-substitute-name { font-size: 0.88rem; font-weight: 600; color: var(--asc-gray-900); font-family: inherit; }
-.asc-substitute-reason { font-size: 0.75rem; color: var(--asc-gray-500); font-style: italic; line-height: 1.35; font-family: inherit; }
-.asc-substitute-price { font-size: 0.88rem; font-weight: 600; color: var(--asc-gray-700); flex-shrink: 0; font-family: inherit; }
-.asc-substitute-add { flex: 0 0 auto !important; padding: 7px 12px !important; font-size: 0.82rem !important; min-width: auto !important; border-radius: 8px; }
+    .asc-add-btn:focus-visible, .asc-close-btn:focus-visible,
+    .asc-qty-btn:focus-visible, .asc-search-input:focus-visible,
+    .asc-chip:focus-visible, .asc-show-more:focus-visible,
+    .asc-variation-select:focus-visible { outline: 2px solid var(--asc-blue); outline-offset: 2px; }
 
-/* ============================================================
-   OPTIONS MODAL — floats above drawer
-   ============================================================ */
-.asc-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.52);
-  z-index: 100001;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease;
-  padding: 20px;
-}
-.asc-modal-overlay.asc-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-.asc-modal {
-  background: #fff;
-  border-radius: 18px;
-  box-shadow: 0 24px 64px rgba(0,0,0,0.24);
-  max-width: 400px;
-  width: 100%;
-  max-height: 90svh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  direction: rtl;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-  color: var(--asc-gray-900);
-  transform: translateY(12px) scale(0.98);
-  transition: transform 0.18s ease;
-}
-.asc-modal-overlay.asc-visible .asc-modal {
-  transform: translateY(0) scale(1);
-}
-.asc-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 20px 14px;
-  border-bottom: 1px solid var(--asc-gray-200);
-  position: sticky;
-  top: 0;
-  background: #fff;
-  z-index: 1;
-}
-.asc-modal-title {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--asc-gray-900);
-  line-height: 1.3;
-  flex: 1;
-}
-.asc-modal-close {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 6px;
-  color: var(--asc-gray-500);
-  display: flex;
-  align-items: center;
-  border-radius: 50%;
-  transition: background 0.15s;
-  flex-shrink: 0;
-  line-height: 0;
-  margin-inline-start: 8px;
-}
-.asc-modal-close:hover { background: var(--asc-gray-100); color: var(--asc-gray-900); }
-.asc-modal-close:focus-visible { outline: 2px solid var(--asc-blue); outline-offset: 2px; }
-.asc-modal-close svg { width: 18px; height: 18px; display: block; }
-.asc-modal-body {
-  padding: 16px 20px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.asc-modal-product-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-.asc-modal-img {
-  width: 76px;
-  height: 76px;
-  border-radius: 10px;
-  object-fit: cover;
-  background: var(--asc-gray-100);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.2rem;
-  flex-shrink: 0;
-}
-.asc-modal-product-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.asc-modal-product-name {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--asc-gray-900);
-  line-height: 1.3;
-}
-.asc-modal-product-weight {
-  font-size: 0.82rem;
-  color: var(--asc-gray-500);
-}
-.asc-modal-product-price {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--asc-gray-900);
-  margin-top: 1px;
-}
-.asc-modal-product-unit-price {
-  font-size: 0.78rem;
-  color: var(--asc-gray-400);
-}
-.asc-modal-option-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.asc-modal-option-label {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--asc-gray-700);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.asc-modal-required-badge {
-  font-size: 0.7rem;
-  color: var(--asc-red);
-  font-weight: 700;
-  background: #fee2e2;
-  padding: 1px 7px;
-  border-radius: 10px;
-  flex-shrink: 0;
-}
-.asc-modal-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.asc-opt-chip {
-  background: var(--asc-gray-100);
-  border: 2px solid var(--asc-gray-200);
-  color: var(--asc-gray-700);
-  font-size: 0.9rem;
-  font-weight: 500;
-  border-radius: 10px;
-  padding: 8px 18px;
-  cursor: pointer;
-  transition: all 0.12s;
-  font-family: inherit;
-  line-height: 1.4;
-}
-.asc-opt-chip:hover { border-color: #93c5fd; background: var(--asc-blue-light); color: var(--asc-blue); }
-.asc-opt-chip.asc-selected {
-  background: var(--asc-blue);
-  border-color: var(--asc-blue);
-  color: #fff;
-}
-.asc-opt-chip:focus-visible { outline: 2px solid var(--asc-blue); outline-offset: 2px; }
-.asc-modal-validation {
-  font-size: 0.82rem;
-  color: var(--asc-red);
-  display: none;
-  font-weight: 500;
-}
-.asc-modal-validation.asc-visible { display: block; }
-.asc-modal-add-btn {
-  width: 100%;
-  background: var(--asc-blue);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  padding: 14px 20px;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  font-family: inherit;
-  text-align: center;
-  transition: background 0.15s;
-}
-.asc-modal-add-btn:hover:not(:disabled) { background: #1d4ed8; }
-.asc-modal-add-btn:disabled { opacity: 0.46; cursor: not-allowed; }
-.asc-modal-add-btn.asc-added { background: var(--asc-green); }
-.asc-modal-add-btn:focus-visible { outline: 2px solid var(--asc-blue); outline-offset: 2px; }
-
-@media (max-width: 539px) {
-  .asc-drawer {
-    width: 100vw; max-height: 94svh;
-    border-radius: var(--asc-radius) var(--asc-radius) 0 0;
-    top: auto; bottom: 0; left: 0; transform: translateY(14px);
-  }
-  .asc-drawer.asc-open { transform: translateY(0); }
-  .asc-results { grid-template-columns: 1fr; padding: 12px 14px; gap: 10px; }
-  .asc-card-image { width: 72px; height: 72px; }
-  .asc-integrated-add { padding: 10px 14px; font-size: 0.95rem; min-height: 44px; }
-  .asc-integrated-step-btn { min-width: 38px; }
-  .asc-options-btn { min-height: 44px; font-size: 0.95rem; }
-  .asc-header { padding: 12px 16px; }
-  .asc-chips { padding: 10px 14px; }
-  .asc-ai-bar { padding: 7px 16px; }
-  .asc-ai-message { padding: 8px 14px; }
-  .asc-modal-overlay { padding: 0; align-items: flex-end; }
-  .asc-modal { border-radius: 18px 18px 0 0; max-width: 100%; max-height: 85svh; }
-}
-@media (max-width: 700px) and (min-width: 540px) {
-  .asc-results { grid-template-columns: 1fr; }
-}
-</style>
+    @media (max-width: 539px) {
+      .asc-drawer {
+        width: 100vw;
+        max-height: 94svh;
+        border-radius: var(--asc-radius) var(--asc-radius) 0 0;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        transform: translateY(14px);
+      }
+      .asc-drawer.asc-open { transform: translateY(0); }
+      .asc-results { grid-template-columns: 1fr; padding: 12px 14px; gap: 10px; }
+      .asc-card-image { width: 72px; height: 72px; }
+      .asc-add-btn { padding: 10px 14px; font-size: 0.95rem; min-height: 44px; }
+      .asc-qty-btn { min-width: 40px; min-height: 40px; }
+      .asc-header { padding: 12px 16px; }
+      .asc-chips { padding: 10px 14px; }
+      .asc-ai-bar { padding: 7px 16px; }
+    }
+    @media (max-width: 700px) and (min-width: 540px) {
+      .asc-results { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 
-<!-- ================================================================
-     MOCK SITE — represents nfarmcoil2stg.wpenginepowered.com theme
-     ================================================================ -->
-<header class="site-header">
-  <div class="site-header-inner">
-    <a href="#" class="site-logo">חוות <span>נעמי</span></a>
-    <nav class="site-nav">
-      <a href="#">כל המוצרים</a>
-      <a href="#">גבינות</a>
-      <a href="#">שמנים</a>
-      <a href="#">דבש</a>
-      <a href="#">מבצעים</a>
-    </nav>
-    <div class="header-search">
-      <span class="header-search-icon">
-        <svg viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
-        </svg>
-      </span>
-      <input type="search" name="s" placeholder="חיפוש מוצרים..." id="native-search">
-    </div>
-    <button class="cart-btn">
-      🛒 סל קניות
-      <span style="background:#a3e635;color:#1a3009;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;">2</span>
+  <header class="site-header" id="masthead">
+    <div class="site-logo">🌾 nFarm</div>
+    <button class="search-trigger" id="open-search-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      חפש מוצרים
     </button>
-  </div>
-</header>
+  </header>
 
-<div class="hero">
-  <h1>המוצרים הטובים ביותר מהחווה לשולחנכם</h1>
-  <p>גבינות, שמנים, דבש ועוד — ישירות מהחקלאים</p>
-</div>
+  <main class="main">
+    <div class="hero">
+      <h1>חנות הטבע שלנו</h1>
+      <p class="sub">מוצרים טריים ואיכותיים עם משלוח עד הבית</p>
+      <form class="hero-search">
+        <input type="search" name="s" placeholder='נסו "גבינה", "לחם כוסמין", "ביצים"...' dir="rtl">
+        <button type="submit">חיפוש</button>
+      </form>
+      <div class="search-hints">
+        <span class="hint-chip" data-query="גבינה">גבינה</span>
+        <span class="hint-chip" data-query="לחם">לחם</span>
+        <span class="hint-chip" data-query="חלב">חלב</span>
+        <span class="hint-chip" data-query="ביצים">ביצים</span>
+        <span class="hint-chip" data-query="יוגורט">יוגורט</span>
+        <span class="hint-chip" data-query="גבינה צהובה עמק">גבינה עמק</span>
+      </div>
+      <div class="demo-note">
+        <strong>Demo:</strong> חיפוש פועל עם נתוני מדגם. כתבו "גבינה" לראות את המגירה בפעולה.
+      </div>
+    </div>
+  </main>
 
-<div class="main-content">
-  <div class="demo-notice">
-    🎯 <strong>DEMO — V3 UX R4</strong> — הדרואר נפתח אוטומטית עם תוצאות חיפוש ל־"גבינה". שימו לב: כפתור "אפשרויות" במוצרים שמצריכים בחירה, כמות בתוך כפתור ההוספה, והודעת AI מעל התוצאות.
-  </div>
+  <script>
+    /* ============================================================
+       MOCK LAYER — intercepts /wp-json/asc/v1/search
+       No backend required. Simulates two-track latency.
+       ============================================================ */
 
-  <div class="section-title">מוצרי הבית</div>
-  <div class="product-grid">
-    <div class="fake-card"><div class="fake-card-img">🧀</div><div class="fake-card-body"><div class="fake-card-name">גבינה צהובה עגולה</div><div class="fake-card-price">₪38</div></div></div>
-    <div class="fake-card"><div class="fake-card-img">🫒</div><div class="fake-card-body"><div class="fake-card-name">שמן זית כתית מעולה</div><div class="fake-card-price">₪56</div></div></div>
-    <div class="fake-card"><div class="fake-card-img">🍯</div><div class="fake-card-body"><div class="fake-card-name">דבש פרחי שדה</div><div class="fake-card-price">₪42</div></div></div>
-    <div class="fake-card"><div class="fake-card-img">🥛</div><div class="fake-card-body"><div class="fake-card-name">יוגורט ביתי</div><div class="fake-card-price">₪14</div></div></div>
-  </div>
-
-  <div class="section-title">מבצעים השבוע</div>
-  <div class="product-grid">
-    <div class="fake-card"><div class="fake-card-img">🧈</div><div class="fake-card-body"><div class="fake-card-name">חמאת חוות נעמי</div><div class="fake-card-price">₪22</div></div></div>
-    <div class="fake-card"><div class="fake-card-img">🐐</div><div class="fake-card-body"><div class="fake-card-name">גבינת עיזים רכה</div><div class="fake-card-price">₪34</div></div></div>
-    <div class="fake-card"><div class="fake-card-img">🌿</div><div class="fake-card-body"><div class="fake-card-name">שמן עשבי תיבול</div><div class="fake-card-price">₪48</div></div></div>
-    <div class="fake-card"><div class="fake-card-img">🧆</div><div class="fake-card-body"><div class="fake-card-name">ממרח גבינה מעושנת</div><div class="fake-card-price">₪29</div></div></div>
-  </div>
-</div>
-
-<!-- ================================================================
-     DRAWER — built by JS below, opened automatically on page load
-     ================================================================ -->
-<script>
-/* ----------------------------------------------------------------
-   ascConfig mock — simulates what WordPress wp_localize_script injects
----------------------------------------------------------------- */
-window.ascConfig = {
-  restUrl:  '/wp-json/asc/v1',
-  storeApi: '/wp-json/wc/store/v1',
-  nonce:    'demo-nonce',
-  locale:   'he_IL',
-  isRtl:    true,
-  currency: '₪',
-  i18n: {
-    placeholder:   'מה תרצו למצוא היום? אפשר לשאול אותי חופשי...',
-    noResults:     'לא נמצאו מוצרים',
-    addToCart:     'הוספה לסל',
-    addOptions:    'אפשרויות',
-    addingToCart:  'מוסיף...',
-    addedToCart:   'נוסף!',
-    errorAdding:   'שגיאה',
-    selectOptions: 'יש לבחור את כל האפשרויות',
-    inStock:       'במלאי',
-    outOfStock:    'אזל מהמלאי',
-    quantity:      'כמות',
-    close:         'סגור חיפוש',
-    searching:     'מחפש...',
-    aiThinking:    'AI מנתח את הבקשה...',
-    aiFetching:    'AI מחפש מוצרים רלוונטיים...',
-    aiRanking:     'AI מדרג תוצאות עבורך...',
-    aiLabel:       'AI',
-    drawerLabel:   'חיפוש מוצרים',
-    resultsLabel:  'תוצאות חיפוש',
-    required:      'חובה',
-  },
-};
-
-/* ----------------------------------------------------------------
-   MOCK SEARCH — intercepts fetch('/wp-json/asc/v1/search?q=...')
-   Track A (fast, ~180ms): provisional results, no AI message.
-   Track B (AI, ~1400ms): re-ranked results + assistant response.
----------------------------------------------------------------- */
-(function patchFetch() {
-  var orig = window.fetch.bind(window);
-  window.fetch = function(url, opts) {
-    if (typeof url === 'string' && url.includes('/asc/v1/search')) {
-      var params  = new URL(url, location.href);
-      var q       = params.searchParams.get('q') || '';
-      var trackB  = params.searchParams.get('track') === 'b';
-      var delay   = trackB ? 1400 : 180;
-      var source  = trackB ? 'cloud' : 'local';
-
-      return new Promise(function(resolve, reject) {
-        var ctrl = opts && opts.signal;
-        if (ctrl) {
-          ctrl.addEventListener('abort', function() {
-            reject(new DOMException('Aborted', 'AbortError'));
-          });
-        }
-        setTimeout(function() {
-          if (ctrl && ctrl.aborted) {
-            reject(new DOMException('Aborted', 'AbortError'));
-            return;
-          }
-          if (trackB) {
-            /* Track B: grouped AI response with guiding sentence */
-            var lq = q;
-            var isQuestion = lq.indexOf('?') !== -1 || lq.indexOf('מה') !== -1 ||
-                             lq.indexOf('כמה') !== -1 || lq.indexOf('האם') !== -1 ||
-                             lq.indexOf('למה') !== -1;
-
-            var GUIDING = {
-              'גבינה':      'הגבינות הקשות הן הבחירה — הוסף שמן זית לצד המנה, או ריבת תאנים לאירוח.',
-              'שמן':        'שמן הזית הכתית הוא הבסיס — ודא שהוא מיצוי קר ראשון לטעם המלא.',
-              'ארוחת שבת':  'ל-5 אנשים עדיף שתי גבינות שונות — גאודה לפתיחה, פרמיג\'יאנו למנה.',
-            };
-            var guiding = GUIDING[q] || (isQuestion
-              ? 'שאלה טובה. הנה המוצרים עם הסבר לכל אחד — סנן לפי הצורך.'
-              : 'הנה מה שמצאתי — הקבוצות הראשונות הן ההתאמה הטובה ביותר.');
-
-            var groups = makeDemoGroups(q);
-            var totalCount = groups.reduce(function(sum, g) { return sum + g.products.length; }, 0);
-            var follow_ups = isQuestion
-              ? ['ספר לי עוד על זה', 'יש גרסא ללא לקטוז?', 'מה הכי טרי היום?']
-              : ['הראה לי גם ביו-דינמי', 'מה הכי טרי היום?', 'כמה זה עולה לארוחה של 4?', 'יש גרסא ללא לקטוז?'];
-
-            resolve(new Response(JSON.stringify({
-              groups:           groups,
-              products:         [],     /* legacy compat */
-              total:            totalCount,
-              source:           'cloud',
-              guiding_sentence: guiding,
-              assistant:        { message: guiding, guiding_sentence: guiding, tone: isQuestion ? 'answer' : 'suggest', follow_ups: follow_ups },
-              follow_ups:       follow_ups,
-            }), { headers: { 'Content-Type': 'application/json' } }));
-          } else {
-            /* Track A: fast provisional flat list (no AI copy, no groups) */
-            var flat = makeDemoProductsFlat(q);
-            resolve(new Response(JSON.stringify({
-              products: flat,
-              total:    flat.length,
-              source:   'local',
-              groups:   null,
-              assistant: null,
-            }), { headers: { 'Content-Type': 'application/json' } }));
-          }
-        }, delay);
-      });
-    }
-    return orig(url, opts);
-  };
-
-  /* ---- Demo product catalogue (R5) ----
-     Products are arranged in groups. Each group has a rationale (connector text)
-     that the AI returns. on_sale reflects real catalogue data — never faked.
-     substitute is populated only for out-of-stock products. */
-  var DEMO_GROUPS = [
-    /* Group 1: hard cheeses — primary matches, slots 1-2 */
-    {
-      key: 'hard_cheeses',
-      rationale: 'שתי גבינות קשות — שונות בעוצמה. פרמיג\'יאנו לפסטות וריזוטו, גאודה לצלחות גבינה.',
-      has_promotion: true,  /* one product in group is on_sale */
-      products: [
-        {
-          id: 1, name: 'פרמיג\'יאנו רג\'יאנו', emoji: '🧀',
-          price_html: '<span>₪37.80</span>', in_stock: true, on_sale: false,
-          ai_reason: 'גבינה קשה עם 24+ חודשי הבשלה — מתאים לפסטות, ריזוטו וסלטים.',
-          add_to_cart: { text: 'Select options', url: '#product-1' },
-          weight_display: '200 גרם', price_per_unit: '₪18.90 / 100 גרם',
-          options: [{ id: 'cut_type', label: 'ברירת חיתוך', required: true, choices: ['גוש', 'מגורד'] }],
-        },
-        {
-          id: 2, name: 'גבינת גאודה מיושנת', emoji: '🫙',
-          price_html: '<del>₪52.00</del> <ins>₪42.00</ins>',
-          in_stock: true, on_sale: true,
-          ai_reason: 'בשלות של 60 יום — מתאים לאוהבי טעמים עזים. במבצע השבוע.',
-          add_to_cart: { text: 'Select options', url: '#product-2' },
-          weight_display: '250 גרם', price_per_unit: '₪16.80 / 100 גרם',
-          options: [
-            { id: 'cut_type', label: 'ברירת חיתוך', required: true, choices: ['גוש', 'מגורד'] },
-            { id: 'aging', label: 'רמת ישון', required: false, choices: ['בינונית (8 חודש)', 'מיושנת (12 חודש)'] },
-          ],
-        },
+    var MOCK_PRODUCTS = {
+      /* keyed by normalised query term */
+      'גבינה': [
+        { id: 101, name: 'גבינה צהובה עמק 28% — 400 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">18.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF3C7"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🧀</text></svg>',
+          ai_rank: 1, ai_reason: 'הנמכרת ביותר בסופר השבוע — מתאימה לכריכים ולבישול' },
+        { id: 102, name: 'גבינה לבנה טרה 5% שומן — 500 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">9.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23F0FDF4"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🫙</text></svg>',
+          ai_rank: 2, ai_reason: 'דל שומן, עשיר בחלבון — מתאים לארוחת בוקר קלה' },
+        { id: 103, name: 'קוטג׳ תנובה 5% — 250 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">5.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FFF7ED"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🥛</text></svg>',
+          ai_rank: 3, ai_reason: 'מחיר הכי נמוך לגרם חלבון מבין גבינות הקוטג׳' },
+        { id: 104, name: 'גבינה בולגרית 16% — 400 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">14.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF9C3"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🫙</text></svg>',
+          ai_rank: 4, ai_reason: 'קלאסית לסלטים עם עגבניות ומלפפונים' },
+        { id: 105, name: 'מוצרלה טרייה — 125 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<ins>16.90 ₪</ins> <del>19.90 ₪</del>',
+          price_html: '<span class="woocommerce-Price-amount amount"><ins>16.90 ₪</ins></span> <span class="woocommerce-Price-amount amount"><del>19.90 ₪</del></span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23F5F3FF"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🍕</text></svg>',
+          ai_rank: 5, ai_reason: 'במבצע השבוע — נהדרת לפיצה ביתית או קפרזה' },
+        { id: 106, name: 'גבינת שמנת פילדלפיה — 200 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">12.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF3C7"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🧁</text></svg>',
+          ai_rank: 6, ai_reason: 'הכי קרמית — פשוט על לחם או לממרח בעוגות' },
+        { id: 107, name: 'גבינה קשה פרמזן מגורר — 100 גרם', permalink: '#', in_stock: false, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">24.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF3C7"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🧀</text></svg>',
+          ai_rank: 7, ai_reason: 'מחסן: אזל. צפי חידוש יום ג׳ הקרוב' },
+        { id: 108, name: 'גבינת עיזים טרייה — 200 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">19.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23ECFDF5"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🐐</text></svg>',
+          ai_rank: 8, ai_reason: 'ייחודית עם דבש — מומלצת לצלחת גבינות שבת' },
       ],
-    },
-    /* Group 2: accompaniments — slots 3-5; product 5 (OOS+sub) is 5th overall → visible */
-    {
-      key: 'accompaniments',
-      rationale: 'אלה ישלימו את הגבינה על השולחן — שמן זית, דבש, וריבה.',
-      has_promotion: false,
-      products: [
-        {
-          id: 4, name: 'שמן זית כתית מעולה', emoji: '🫒',
-          price_html: '<span>₪56.00</span>', in_stock: true, on_sale: false,
-          ai_reason: 'מיצוי קר ראשון — שומר טעמים לתיבול ולהגשה.',
-          add_to_cart: { text: 'הוספה לסל', url: '#product-4' },
-        },
-        {
-          id: 6, name: 'דבש פרחי שדה', emoji: '🍯',
-          price_html: '<span>₪42.00</span>', in_stock: true, on_sale: false,
-          ai_reason: 'מופק בחווה — מתאים לשילוב עם גבינה צהובה על לחם.',
-          add_to_cart: { text: 'הוספה לסל', url: '#product-6' },
-        },
-        {
-          id: 5, name: 'שמן עשבי תיבול', emoji: '🌿',
-          price_html: '<span>₪48.00</span>', in_stock: false, on_sale: false,
-          ai_reason: 'שילוב של עשבי תיבול טריים — מתאים לדגים ופסטות.',
-          add_to_cart: { text: 'הוספה לסל', url: '#product-5' },
-          substitute: {
-            id: 4, name: 'שמן זית כתית מעולה', emoji: '🫒',
-            price_html: '<span>₪56.00</span>', price_display: '<span>₪56.00</span>',
-            permalink: '#product-4', in_stock: true,
-            reason: 'שמן עשבי תיבול אזל — שמן הזית נותן עומק ניחוחי דומה לדגים ולפסטות.',
-          },
-        },
+      'לחם': [
+        { id: 201, name: 'לחם כוסמין שלם — 750 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">18.50 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF3C7"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🍞</text></svg>',
+          ai_rank: 1, ai_reason: 'סיבים גבוהים, מדד גליקמי נמוך — מחזיק לאורך זמן' },
+        { id: 202, name: 'לחם שיפון — 500 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">14.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF9C3"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🫓</text></svg>',
+          ai_rank: 2, ai_reason: 'טעם עמוק, מתאים לסנדוויצ׳ עם לוקס' },
+        { id: 203, name: 'פיתות מלאות — 8 יח׳', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">8.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FFF7ED"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🫓</text></svg>',
+          ai_rank: 3, ai_reason: 'ורסטיליות: כריך, ממלאות אותן או אוכלים עם חומוס' },
+        { id: 204, name: 'לחם לבן קלאסי — 700 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">6.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF9C3"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🍞</text></svg>',
+          ai_rank: 4, ai_reason: 'הכי זול לנפח — מתאים לפעוטות ולכריכיות בית ספר' },
       ],
-    },
-    /* Group 3: soft cheeses — slot 6+ */
-    {
-      key: 'soft_cheeses',
-      rationale: 'אפשרות קלה יותר — פחות חריפות, מתאים למי שמעדיף טעמים עדינים.',
-      has_promotion: false,
-      products: [
-        {
-          id: 3, name: 'גבינת עיזים רכה', emoji: '🐐',
-          price_html: '<span>₪34.00</span>', in_stock: true, on_sale: false,
-          ai_reason: 'פחות שומן מגבינה צהובה, טעם עדין — טוב לסלטים ופסטות קלות.',
-          add_to_cart: { text: 'הוספה לסל', url: '#product-3' },
-        },
-        {
-          id: 9, name: 'ממרח גבינה מעושנת', emoji: '🧆',
-          price_html: '<span>₪29.00</span>', in_stock: true, on_sale: false,
-          ai_reason: 'עישון קר של 48 שעות — מוסיף עומק לחטיפים ולפסטות.',
-          add_to_cart: { text: 'הוספה לסל', url: '#product-9' },
-        },
+      'חלב': [
+        { id: 301, name: 'חלב 3% תנובה — 1 ליטר', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">6.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23EFF6FF"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🥛</text></svg>',
+          ai_rank: 1, ai_reason: 'הנמכר ביותר — טרי היום מהפרה עד המדף' },
+        { id: 302, name: 'חלב 1% דל שומן — 1 ליטר', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">6.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23DBEAFE"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🥛</text></svg>',
+          ai_rank: 2, ai_reason: 'מאה קלוריות פחות לכוס לעומת 3%' },
+        { id: 303, name: 'חלב שקדים ללא סוכר — 1 ליטר', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">12.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF3C7"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🌰</text></svg>',
+          ai_rank: 3, ai_reason: 'ללא לקטוז, מתאים לטבעונים ורגישים לחלב' },
       ],
-    },
-    /* Group 4: dairy basics — beyond initial show */
-    {
-      key: 'dairy_basics',
-      rationale: 'מוצרי חלב בסיסיים שמשלימים שולחן גבינות — יוגורט, חמאה, לבנה וריבה.',
-      has_promotion: true,
-      products: [
-        {
-          id: 7, name: 'יוגורט ביתי טבעי', emoji: '🥛',
-          price_html: '<span>₪14.00</span>', in_stock: true, on_sale: false,
-          ai_reason: 'ללא סוכר מוסף, רמת שומן בינונית — מתאים לבוקר.',
-          add_to_cart: { text: 'הוספה לסל', url: '#product-7' },
-        },
-        {
-          id: 8, name: 'חמאת חוות', emoji: '🧈',
-          price_html: '<span>₪22.00</span>', in_stock: true, on_sale: false,
-          ai_reason: 'לא מלוחה — מתאים לאפייה ולהגשה עם לחם כפרי.',
-          add_to_cart: { text: 'הוספה לסל', url: '#product-8' },
-        },
-        {
-          id: 10, name: 'לבנה עשבי תיבול', emoji: '🌱',
-          price_html: '<span>₪18.00</span>', in_stock: true, on_sale: false,
-          ai_reason: 'ממרח קליל — מתאים לפתיחת ארוחות ולציפוי לחמניות.',
-          add_to_cart: { text: 'הוספה לסל', url: '#product-10' },
-        },
-        {
-          id: 12, name: 'ריבת תאנים תוצרת בית', emoji: '🫐',
-          price_html: '<del>₪26.00</del> <ins>₪20.00</ins>',
-          in_stock: true, on_sale: true,
-          ai_reason: 'מתוק-חריף — שילוב מצוין עם גבינה קשה ויין. במבצע.',
-          add_to_cart: { text: 'הוספה לסל', url: '#product-12' },
-        },
+      'ביצים': [
+        { id: 401, name: 'ביצים L חופש — 12 יח׳', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">26.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF9C3"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🥚</text></svg>',
+          ai_rank: 1, ai_reason: 'תרנגולות חופש — ביצה גדולה, חלמון כתום עמוק' },
+        { id: 402, name: 'ביצים M רגילות — 12 יח׳', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">18.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF3C7"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🥚</text></svg>',
+          ai_rank: 2, ai_reason: 'הכי חסכוני לאפייה וסגרות' },
       ],
-    },
-  ];
-
-  /* Maps DEMO_GROUPS → { groups, guiding_sentence } or flat products for provisional */
-  function makeProductObj(p, includeAiFields) {
-    var requiresOptions = p.add_to_cart && p.add_to_cart.text === 'Select options';
-    var out = {
-      id:               p.id,
-      name:             p.name,
-      permalink:        '#product-' + p.id,
-      image:            null,
-      emoji:            p.emoji,
-      price_html:       p.price_html,
-      price_display:    p.price_html,
-      in_stock:         p.in_stock,
-      on_sale:          p.on_sale || false,
-      type:             'simple',
-      requires_options: requiresOptions,
-      options_url:      requiresOptions ? (p.add_to_cart.url || ('#product-' + p.id)) : null,
-      options:          requiresOptions ? (p.options || []) : [],
-      weight_display:   p.weight_display || null,
-      price_per_unit:   p.price_per_unit || null,
-      substitute:       (p.substitute && !p.in_stock) ? p.substitute : null,
+      'יוגורט': [
+        { id: 501, name: 'יוגורט יווני 10% — 160 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">7.50 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23F5F3FF"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🫙</text></svg>',
+          ai_rank: 1, ai_reason: 'סמיך וקרמי — מחזיק שעתיים יותר משאר היוגורטים' },
+        { id: 502, name: 'יוגורט פירות תות — 150 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">4.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FFF1F2"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🍓</text></svg>',
+          ai_rank: 2, ai_reason: 'ילדים יאהבו — בחרו לפי צבע האריזה' },
+        { id: 503, name: 'יוגורט 3% טבעי — 200 גרם', permalink: '#', in_stock: true, type: 'simple',
+          price_html: '<span class="woocommerce-Price-amount">3.90 ₪</span>',
+          image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23ECFDF5"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🫙</text></svg>',
+          ai_rank: 3, ai_reason: 'בסיס מושלם לרטבים ולמרינדות' },
+      ],
     };
-    if (includeAiFields) {
-      out.ai_reason = p.ai_reason;
-    }
-    return out;
-  }
 
-  /* For Track B: return { groups, guiding_sentence } */
-  function makeDemoGroups(q) {
-    return DEMO_GROUPS.map(function(g) {
+    var MOCK_FOLLOW_UPS = {
+      'גבינה': [
+        { label: 'גבינה ללא לקטוז', query: 'גבינה ללא לקטוז' },
+        { label: 'גבינה לצלייה', query: 'גבינה לצלייה' },
+        { label: 'גבינה לפיצה', query: 'גבינה לפיצה' },
+        { label: 'גבינות מחלב עיזים', query: 'גבינות עיזים' },
+      ],
+      'לחם': [
+        { label: 'לחם ללא גלוטן', query: 'לחם ללא גלוטן' },
+        { label: 'לחם לחיתוך', query: 'לחם פרוס' },
+      ],
+    };
+
+    function normalize(q) {
+      return q.trim().split(/\s+/).slice(0,2).join(' ');
+    }
+
+    function findProducts(q) {
+      var n = normalize(q);
+      /* exact match */
+      if (MOCK_PRODUCTS[n]) return MOCK_PRODUCTS[n];
+      /* partial match — first word */
+      var first = n.split(' ')[0];
+      for (var k in MOCK_PRODUCTS) {
+        if (k.indexOf(first) !== -1 || first.indexOf(k.split(' ')[0]) !== -1) {
+          return MOCK_PRODUCTS[k];
+        }
+      }
+      /* generic fallback */
+      return MOCK_PRODUCTS['גבינה'].slice(0, 4).map(function(p, i) {
+        return Object.assign({}, p, {
+          ai_reason: 'מוצר נבחר עבור "' + q + '"',
+          ai_rank: i + 1,
+        });
+      });
+    }
+
+    function findFollowUps(q) {
+      var first = normalize(q).split(' ')[0];
+      for (var k in MOCK_FOLLOW_UPS) {
+        if (k === first || k.indexOf(first) !== -1) return MOCK_FOLLOW_UPS[k];
+      }
+      return [];
+    }
+
+    function mockSearchResponse(q, provisional) {
+      var all = findProducts(q);
+      var products = provisional ? all.slice(0, 4).map(function(p) {
+        /* provisional: strip AI-only fields */
+        return { id: p.id, name: p.name, permalink: p.permalink,
+                 in_stock: p.in_stock, type: p.type,
+                 price_html: p.price_html, image: p.image };
+      }) : all;
       return {
-        key:           g.key,
-        rationale:     g.rationale,
-        has_promotion: g.has_promotion || false,
-        products:      g.products.map(function(p) { return makeProductObj(p, true); }),
+        products: products,
+        total: all.length,
+        pages: 1,
+        source: 'cloud_v3',
+        follow_ups: provisional ? [] : findFollowUps(q),
+        trace_id: 'demo-trace-' + Date.now(),
       };
-    });
-  }
-
-  /* For Track A: flat array of first 6 products (no AI copy) */
-  function makeDemoProductsFlat(q) {
-    var flat = [];
-    DEMO_GROUPS.forEach(function(g) {
-      g.products.forEach(function(p) { flat.push(makeProductObj(p, false)); });
-    });
-    return flat.slice(0, 6);
-  }
-})();
-</script>
-
-<!-- ================================================================
-     DRAWER JS
-     ================================================================ -->
-<script>
-/**
- * AI Smart Commerce Search — search drawer V3 R4
- */
-(function () {
-  'use strict';
-
-  /* ---- i18n helper ---- */
-  const cfg  = window.ascConfig || {};
-  const i18n = cfg.i18n || {};
-
-  function __(key) {
-    if (window.wp && window.wp.i18n && window.wp.i18n.__) {
-      const t = window.wp.i18n.__(key, 'ai-smart-commerce-search');
-      if (t !== key) return t;
     }
-    return i18n[key] || key;
-  }
 
-  /* ---- DOM factory ---- */
-  function el(tag, attrs) {
-    const node = document.createElement(tag);
-    if (attrs) {
-      for (const [k, v] of Object.entries(attrs)) {
-        if (v == null) continue;
-        if (k === 'className') node.className = v;
-        else if (k.startsWith('on')) node.addEventListener(k.slice(2).toLowerCase(), v);
-        else node.setAttribute(k, v);
-      }
-    }
-    for (let i = 2; i < arguments.length; i++) {
-      const c = arguments[i];
-      if (c == null) continue;
-      node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
-    }
-    return node;
-  }
+    var _origFetch = window.fetch.bind(window);
+    window.fetch = function(url, opts) {
+      var s = typeof url === 'string' ? url : (url && url.url) || '';
 
-  /* ---- Rotating placeholder ---- */
-  var PLACEHOLDERS = [
-    'מה תרצו למצוא היום? אפשר לשאול אותי חופשי...',
-    'אני מחפש גבינות מיוחדות לאירוח...',
-    'מה כדאי להכין לארוחת ערב?',
-    'יש לכם משהו דומה אבל זול יותר?',
-    'אני צריך מוצרים לארוחה של 6 אנשים...',
-    'איזה מבצעים מתאימים לי היום?',
-    'אני מחפש משהו טעים ללא גלוטן...',
-  ];
-  var phIdx   = 0;
-  var phTimer = null;
-
-  function rotatePlaceholder() {
-    if (searchInput && !searchInput.value) {
-      phIdx = (phIdx + 1) % PLACEHOLDERS.length;
-      searchInput.setAttribute('placeholder', PLACEHOLDERS[phIdx]);
-    }
-  }
-
-  /* ---- State ---- */
-  let isOpen              = false;
-  let searchTimer         = null;
-  let currentQuery        = '';
-  let currentAll          = [];
-  let shownCount          = 0;
-  let fullDone            = false;
-  let aborts              = [];
-  let aiBarTimer          = null;
-  let currentGuidingSentence = '';
-  let currentGroups          = null;
-  let cartNonce           = cfg.nonce || '';
-
-  const INITIAL_SHOW = 6;
-  const AI_MSGS = [
-    i18n.aiThinking  || 'AI מנתח את הבקשה...',
-    i18n.aiFetching  || 'AI מחפש מוצרים רלוונטיים...',
-    i18n.aiRanking   || 'AI מדרג תוצאות עבורך...',
-  ];
-
-  /* ---- Build drawer DOM ---- */
-  const overlay = el('div', { className: 'asc-overlay', 'aria-hidden': 'true' });
-  overlay.addEventListener('click', closeDrawer);
-
-  const searchInput = el('input', {
-    type:         'search',
-    className:    'asc-search-input',
-    placeholder:  PLACEHOLDERS[0],
-    'aria-label': i18n.placeholder || 'חיפוש',
-    autocomplete: 'off',
-    dir:          'rtl',
-  });
-
-  const closeBtn = el('button', {
-    className:    'asc-close-btn',
-    'aria-label': i18n.close || 'סגור חיפוש',
-    type: 'button',
-  });
-  closeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-  closeBtn.addEventListener('click', closeDrawer);
-
-  const header = el('div', { className: 'asc-header', role: 'search' }, closeBtn, searchInput);
-
-  const aiDot  = el('span', { className: 'asc-ai-dot', 'aria-hidden': 'true' });
-  const aiText = el('span', { className: 'asc-ai-text' });
-  const aiBar  = el('div',  { className: 'asc-ai-bar', role: 'status', 'aria-live': 'polite' }, aiDot, aiText);
-
-  const statusBar = el('div', { className: 'asc-status', 'aria-live': 'polite', 'aria-atomic': 'true' });
-
-  const resultsEl = el('div', {
-    className:   'asc-results',
-    role:        'list',
-    tabindex:    '-1',
-    'aria-label': i18n.resultsLabel || 'תוצאות חיפוש',
-  });
-
-  const chipsEl = el('div', {
-    className:   'asc-chips',
-    role:        'group',
-    'aria-label': 'הצעות להמשך',
-  });
-
-  /* R5: AI message removed from top banner — guiding sentence renders inside resultsEl */
-  const drawer = el('div', {
-    className:    'asc-drawer',
-    role:         'dialog',
-    'aria-modal': 'true',
-    'aria-label': i18n.drawerLabel || 'חיפוש מוצרים',
-    dir: 'rtl',
-  }, header, aiBar, statusBar, resultsEl, chipsEl);
-
-  document.body.appendChild(overlay);
-  document.body.appendChild(drawer);
-
-  /* ---- Options modal ---- */
-  var modalOverlay = el('div', { className: 'asc-modal-overlay', 'aria-hidden': 'true' });
-  var modalEl      = el('div', { className: 'asc-modal', role: 'dialog', 'aria-modal': 'true', dir: 'rtl' });
-  var modalTitle   = el('div', { className: 'asc-modal-title' });
-  var modalCloseBtn = el('button', { type: 'button', className: 'asc-modal-close', 'aria-label': 'סגור' });
-  modalCloseBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-  var modalHeaderEl = el('div', { className: 'asc-modal-header' }, modalTitle, modalCloseBtn);
-  var modalBody     = el('div', { className: 'asc-modal-body' });
-  modalEl.appendChild(modalHeaderEl);
-  modalEl.appendChild(modalBody);
-  modalOverlay.appendChild(modalEl);
-  document.body.appendChild(modalOverlay);
-
-  modalCloseBtn.addEventListener('click', closeOptionsModal);
-  modalOverlay.addEventListener('click', function(e) {
-    if (e.target === modalOverlay) closeOptionsModal();
-  });
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && modalOverlay.classList.contains('asc-visible')) {
-      e.stopPropagation();
-      closeOptionsModal();
-    }
-  });
-
-  /* ---- Open / Close drawer ---- */
-  function detectSiteHeaderHeight() {
-    var sels = ['.site-header','#masthead','#site-header','header[role="banner"]','.header-main','#header','header.header'];
-    for (var i = 0; i < sels.length; i++) {
-      var h = document.querySelector(sels[i]);
-      if (h) {
-        var r = h.getBoundingClientRect();
-        if (r.bottom > 10 && r.bottom < 300) return Math.round(r.bottom);
-      }
-    }
-    return 0;
-  }
-
-  function openDrawer() {
-    if (isOpen) return;
-    isOpen = true;
-    var hh = detectSiteHeaderHeight();
-    document.documentElement.style.setProperty('--asc-header-offset', hh + 'px');
-    overlay.classList.add('asc-visible');
-    drawer.classList.add('asc-open');
-    searchInput.focus();
-    document.body.style.overflow = 'hidden';
-    if (!phTimer) phTimer = setInterval(rotatePlaceholder, 3500);
-  }
-
-  function closeDrawer() {
-    if (!isOpen) return;
-    isOpen = false;
-    overlay.classList.remove('asc-visible');
-    drawer.classList.remove('asc-open');
-    document.body.style.overflow = '';
-    if (phTimer) { clearInterval(phTimer); phTimer = null; }
-    cancelPending();
-    var native = document.querySelector('.asc-native-hidden-input, input[name="s"]');
-    if (native) native.focus();
-  }
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && isOpen && !modalOverlay.classList.contains('asc-visible')) closeDrawer();
-  });
-
-  /* ---- Intercept native search fields ---- */
-  function interceptSearchForms() {
-    var selectors = [
-      'input[type="search"][name="s"]',
-      '.search-field',
-      '.wp-block-search__input',
-      'input.search-input',
-    ];
-    document.querySelectorAll(selectors.join(',')).forEach(function (input) {
-      if (input.dataset.ascHijacked) return;
-      input.dataset.ascHijacked = 'true';
-      input.classList.add('asc-native-hidden-input');
-      input.addEventListener('focus', function () {
-        openDrawer();
-        searchInput.value = input.value;
-        if (input.value.trim().length >= 2) runSearch(input.value.trim());
-      });
-      var form = input.closest('form');
-      if (form) {
-        form.addEventListener('submit', function (e) {
-          e.preventDefault();
-          openDrawer();
-          if (searchInput.value.trim().length >= 2) runSearch(searchInput.value.trim());
+      /* intercept search */
+      if (s.indexOf('/search') !== -1 && s.indexOf('asc') !== -1) {
+        var params = new URLSearchParams(s.split('?')[1] || '');
+        var q = params.get('q') || '';
+        var provisional = params.get('provisional') === '1';
+        var delay = provisional ? 180 : 820;
+        return new Promise(function(resolve, reject) {
+          var timer = setTimeout(function() {
+            /* respect AbortSignal */
+            if (opts && opts.signal && opts.signal.aborted) {
+              reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+              return;
+            }
+            var body = JSON.stringify(mockSearchResponse(q, provisional));
+            resolve(new Response(body, {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            }));
+          }, delay);
+          if (opts && opts.signal) {
+            opts.signal.addEventListener('abort', function() {
+              clearTimeout(timer);
+              reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+            });
+          }
         });
       }
-    });
-  }
 
-  interceptSearchForms();
-  if (window.MutationObserver) {
-    new MutationObserver(interceptSearchForms).observe(document.body, { childList: true, subtree: true });
-  }
-
-  /* ---- Search input handler ---- */
-  searchInput.addEventListener('input', function () {
-    var q = searchInput.value.trim();
-    if (searchTimer) clearTimeout(searchTimer);
-    if (q.length < 2) {
-      setStatus('');
-      clearResults();
-      hideAiBar();
-      clearChips();
-      return;
-    }
-    renderSkeletons(INITIAL_SHOW);
-    searchTimer = setTimeout(function () { runSearch(q); }, 300);
-  });
-
-  /* ---- Two-track search ---- */
-  function runSearch(q) {
-    currentQuery = q;
-    currentAll = [];
-    shownCount = 0;
-    fullDone = false;
-    currentGroups = null;
-    currentGuidingSentence = '';
-    cancelPending();
-
-    /* Track A — fast provisional results */
-    var ctrlA = new AbortController();
-    aborts.push(ctrlA);
-    fetch((cfg.restUrl || '/wp-json/asc/v1') + '/search?q=' + encodeURIComponent(q) + '&per_page=12&track=a', {
-      headers: { 'X-WP-Nonce': cartNonce },
-      signal: ctrlA.signal,
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (currentQuery !== q) return;
-      if (!fullDone) {
-        currentAll = data.products || [];
-        shownCount = Math.min(currentAll.length, INITIAL_SHOW);
-        renderVisible();
-      }
-    })
-    .catch(function(e) { if (e.name !== 'AbortError') console.error('Track A', e); });
-
-    /* Track B — full AI results with editorial grouping */
-    var ctrlB = new AbortController();
-    aborts.push(ctrlB);
-    showAiBar();
-    fetch((cfg.restUrl || '/wp-json/asc/v1') + '/search?q=' + encodeURIComponent(q) + '&per_page=12&track=b', {
-      headers: { 'X-WP-Nonce': cartNonce },
-      signal: ctrlB.signal,
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (currentQuery !== q) return;
-      fullDone = true;
-      hideAiBar();
-
-      var hasGroups = data && data.groups && data.groups.length;
-      if (hasGroups) {
-        /* R5: intelligence lives in the list — no top banner */
-        currentGroups          = data.groups;
-        currentGuidingSentence = (data.guiding_sentence) || '';
-        renderGrouped(data.groups, currentGuidingSentence);
-      } else {
-        /* Fallback: flat results */
-        currentAll = data.products || [];
-        shownCount = Math.min(currentAll.length, INITIAL_SHOW);
-        renderVisible();
+      /* intercept add-to-cart */
+      if (s.indexOf('cart/add-item') !== -1) {
+        return Promise.resolve(new Response(JSON.stringify({ items_count: 1, key: 'demo' }), {
+          status: 200, headers: { 'Content-Type': 'application/json' },
+        }));
       }
 
-      var asst = data.assistant;
-      var chips = data.follow_ups || (asst && asst.follow_ups) || [];
-      if (chips.length) renderChips(chips);
-      else clearChips();
+      return _origFetch(url, opts);
+    };
+  </script>
 
-      if (!currentAll.length && !(data.groups && data.groups.some(function(g) { return g.products && g.products.length; }))) {
-        setStatus(i18n.noResults || 'לא נמצאו מוצרים');
+  <script>
+    /* window.ascConfig must be set before drawer JS runs */
+    window.ascConfig = {
+      restUrl:  '/mock/asc/v1',
+      storeApi: '/mock/wc/store/v1',
+      nonce:    'demo-nonce-2026',
+      i18n: {
+        placeholder:   'מה אתם מחפשים? לדוגמא: "ארוחת שבת לחמישה, רצוי במבצע"',
+        close:         'סגור חיפוש',
+        drawerLabel:   'חיפוש מוצרים',
+        resultsLabel:  'תוצאות חיפוש',
+        noResults:     'לא נמצאו מוצרים — נסו מילה אחרת',
+        addToCart:     'הוסף לסל',
+        addingToCart:  'מוסיף...',
+        addedToCart:   'נוסף לסל ✓',
+        errorAdding:   'שגיאה, נסה שנית',
+        inStock:       'במלאי',
+        outOfStock:    'אזל מהמלאי',
+        quantity:      'כמות',
+        showMore:      'הצג {n} תוצאות נוספות',
+        aiThinking:    'AI מנתח את הבקשה...',
+        aiFetching:    'מחפש מוצרים רלוונטיים...',
+        aiRanking:     'מדרג תוצאות עבורך...',
+        selectOptions: 'בחר את כל האפשרויות',
+      },
+    };
+  </script>
+
+  <script>
+    /**
+     * AI Smart Commerce Search — search drawer V3
+     * Two-track: provisional index results appear immediately;
+     * AI-ranked results (from cloud) replace them when ready.
+     */
+    (function () {
+      'use strict';
+
+      var cfg  = window.ascConfig || {};
+      var i18n = cfg.i18n || {};
+
+      function __(str) {
+        if (window.wp && window.wp.i18n && window.wp.i18n.__) {
+          var t = window.wp.i18n.__(str, 'ai-smart-commerce-search');
+          if (t !== str) return t;
+        }
+        return i18n[str] || str;
       }
-    })
-    .catch(function(e) {
-      if (e.name !== 'AbortError') {
-        hideAiBar();
-        if (currentQuery === q && !currentAll.length) setStatus('שגיאה בחיפוש', true);
+
+      function el(tag, attrs) {
+        var node = document.createElement(tag);
+        if (attrs) {
+          for (var _i = 0, _e = Object.entries(attrs); _i < _e.length; _i++) {
+            var kv = _e[_i]; var k = kv[0]; var v = kv[1];
+            if (v == null) continue;
+            if (k === 'className') node.className = v;
+            else if (k.startsWith('on')) node.addEventListener(k.slice(2).toLowerCase(), v);
+            else node.setAttribute(k, v);
+          }
+        }
+        for (var _j = 2; _j < arguments.length; _j++) {
+          var c = arguments[_j];
+          if (c == null) continue;
+          node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+        }
+        return node;
       }
-    });
-  }
 
-  function cancelPending() {
-    aborts.forEach(function(c) { try { c.abort(); } catch(e) {} });
-    aborts = [];
-  }
+      var isOpen = false, searchTimer = null, currentQuery = '', currentAll = [],
+          shownCount = 0, fullDone = false, aborts = [], aiBarTimer = null,
+          cartNonce = cfg.nonce || '';
 
-  /* ---- Render ---- */
-  function clearResults() {
-    while (resultsEl.firstChild) resultsEl.removeChild(resultsEl.firstChild);
-    currentAll = [];
-    shownCount = 0;
-  }
+      var INITIAL_SHOW = 6;
+      var AI_MSGS = [
+        i18n.aiThinking || 'AI מנתח את הבקשה...',
+        i18n.aiFetching || 'מחפש מוצרים רלוונטיים...',
+        i18n.aiRanking  || 'מדרג תוצאות עבורך...',
+      ];
 
-  function renderVisible() {
-    while (resultsEl.firstChild) resultsEl.removeChild(resultsEl.firstChild);
-    setStatus('');
-    var visible = currentAll.slice(0, shownCount);
-    visible.forEach(function(p, idx) { resultsEl.appendChild(buildCard(p, idx)); });
-    if (shownCount < currentAll.length) {
-      var more = el('button', { className: 'asc-show-more', type: 'button' },
-        'הצג עוד ' + (currentAll.length - shownCount) + ' מוצרים');
-      more.addEventListener('click', function() {
-        shownCount = currentAll.length;
-        renderVisible();
+      var overlay = el('div', { className: 'asc-overlay', 'aria-hidden': 'true' });
+      overlay.addEventListener('click', closeDrawer);
+
+      var searchInput = el('input', {
+        type: 'search', className: 'asc-search-input',
+        placeholder: i18n.placeholder || 'מה אתם מחפשים?',
+        'aria-label': 'חיפוש', autocomplete: 'off', dir: 'rtl',
       });
-      resultsEl.appendChild(more);
-    }
-    if (!visible.length && fullDone) {
-      resultsEl.appendChild(el('p', { className: 'asc-no-results' }, i18n.noResults || 'לא נמצאו מוצרים'));
-    }
-  }
 
-  /* ---- R5: Grouped render with editorial connectors ---- */
-  function buildConnector(text, isGuide) {
-    return el('div', {
-      className:   'asc-connector' + (isGuide ? ' asc-guide' : ''),
-      role:        'presentation',
-      'aria-hidden': 'true',
-    }, text);
-  }
+      var closeBtn = el('button', { className: 'asc-close-btn', 'aria-label': i18n.close || 'סגור', type: 'button' });
+      closeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      closeBtn.addEventListener('click', closeDrawer);
 
-  /* Renders groups array into resultsEl with connectors BETWEEN groups.
-     Guiding sentence appears before the first group as the primary context setter.
-     "Show more" re-renders with all groups visible. */
-  function renderGrouped(groups, guidingSentence) {
-    while (resultsEl.firstChild) resultsEl.removeChild(resultsEl.firstChild);
-    currentAll = [];
-    if (!groups || !groups.length) return;
+      var header = el('div', { className: 'asc-header', role: 'search' }, closeBtn, searchInput);
 
-    /* Flatten products for INITIAL_SHOW tracking */
-    var flat = [];
-    groups.forEach(function(g) {
-      (g.products || []).forEach(function(p, idx) {
-        flat.push({ p: p, isPromo: g.has_promotion || p.on_sale || false, connector: idx === 0 ? (g.rationale || '') : '', isFirst: flat.length === 0 });
+      var aiDot = el('span', { className: 'asc-ai-dot', 'aria-hidden': 'true' });
+      var aiText = el('span', { className: 'asc-ai-text' });
+      var aiBar = el('div', { className: 'asc-ai-bar', role: 'status', 'aria-live': 'polite' }, aiDot, aiText);
+
+      var statusBar = el('div', { className: 'asc-status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+
+      var resultsEl = el('div', {
+        className: 'asc-results', role: 'list', tabindex: '-1',
+        'aria-label': i18n.resultsLabel || 'תוצאות חיפוש',
       });
-      (g.products || []).forEach(function(p) { currentAll.push(p); });
-    });
 
-    var total   = flat.length;
-    var visible = flat.slice(0, INITIAL_SHOW);
-    shownCount  = visible.length;
-    setStatus('');
+      var chipsEl = el('div', { className: 'asc-chips', role: 'group', 'aria-label': 'הצעות להמשך' });
 
-    if (guidingSentence && guidingSentence.trim()) {
-      resultsEl.appendChild(buildConnector(guidingSentence, true));
-    }
+      var drawer = el('div', {
+        className: 'asc-drawer', role: 'dialog', 'aria-modal': 'true',
+        'aria-label': i18n.drawerLabel || 'חיפוש מוצרים', dir: 'rtl',
+      }, header, aiBar, statusBar, resultsEl, chipsEl);
 
-    visible.forEach(function(item) {
-      /* Connector before first product of each group
-         (skip for the very first group when guiding sentence is already shown) */
-      if (item.connector && !(item.isFirst && guidingSentence)) {
-        resultsEl.appendChild(buildConnector(item.connector, false));
-      }
-      resultsEl.appendChild(buildCard(item.p));
-    });
+      document.body.appendChild(overlay);
+      document.body.appendChild(drawer);
 
-    if (total > shownCount) {
-      var remaining = total - shownCount;
-      var more = el('button', { className: 'asc-show-more', type: 'button' },
-        'הצג עוד ' + remaining + ' מוצרים');
-      more.addEventListener('click', function() {
-        shownCount = total;
-        renderGrouped(groups, guidingSentence);
-      });
-      resultsEl.appendChild(more);
-    }
-  }
-
-  function renderSkeletons(n) {
-    while (resultsEl.firstChild) resultsEl.removeChild(resultsEl.firstChild);
-    for (var i = 0; i < n; i++) resultsEl.appendChild(buildSkeleton());
-  }
-
-  function buildSkeleton() {
-    var imgEl  = el('div', { className: 'asc-card-image' });
-    var line1  = el('span', { className: 'asc-skel-line' });
-    var line2  = el('span', { className: 'asc-skel-line asc-skel-sm' });
-    var line3  = el('span', { className: 'asc-skel-line asc-skel-sm' });
-    var btn    = el('span', { className: 'asc-skel-btn' });
-    var body   = el('div',  { className: 'asc-card-body' }, line1, line2, line3, btn);
-    return el('div', { className: 'asc-card asc-skeleton', 'aria-hidden': 'true' }, imgEl, body);
-  }
-
-  /* ---- Integrated qty + add-to-cart button ---- */
-  function buildIntegratedBtn(p) {
-    if (p.requires_options) {
-      /* Product needs selection before cart — show אפשרויות */
-      var optBtn = el('button', {
-        type: 'button',
-        className: 'asc-options-btn',
-        'data-id': String(p.id),
-        'aria-label': (i18n.addOptions || 'אפשרויות') + ': ' + p.name,
-      }, i18n.addOptions || 'אפשרויות');
-      optBtn.addEventListener('click', function() { openOptionsModal(p); });
-      return optBtn;
-    }
-
-    /* Regular product — integrated qty + הוספה לסל */
-    var qty = 1;
-    var qtyDisplay = el('span', { className: 'asc-integrated-qty', 'aria-hidden': 'true' }, '1');
-
-    /* LTR stepper so [-] appears on left, [+] on right regardless of page direction */
-    var minusBtn = el('button', {
-      type: 'button',
-      className: 'asc-integrated-step-btn',
-      'aria-label': 'פחות',
-    }, '−');
-    var plusBtn = el('button', {
-      type: 'button',
-      className: 'asc-integrated-step-btn',
-      'aria-label': 'יותר',
-    }, '+');
-
-    /* dir=ltr ensures visual order: [−][qty][+] */
-    var stepper = el('div', { className: 'asc-integrated-stepper', dir: 'ltr' }, minusBtn, qtyDisplay, plusBtn);
-
-    var addLabel = i18n.addToCart || 'הוספה לסל';
-    var addMainBtn = el('button', {
-      type: 'button',
-      className: 'asc-integrated-add',
-      'data-id': String(p.id),
-      disabled: p.in_stock ? null : 'disabled',
-      'aria-label': addLabel + ': ' + p.name,
-    }, addLabel);
-
-    /* RTL flex: addMainBtn (DOM first) → RIGHT; stepper (DOM second) → LEFT */
-    var wrapper = el('div', { className: 'asc-integrated-btn' }, addMainBtn, stepper);
-
-    minusBtn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      if (qty > 1) { qty--; qtyDisplay.textContent = String(qty); }
-    });
-    plusBtn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      if (qty < 99) { qty++; qtyDisplay.textContent = String(qty); }
-    });
-
-    addMainBtn.addEventListener('click', function() {
-      var added = i18n.addedToCart || 'נוסף!';
-      addMainBtn.textContent = added;
-      addMainBtn.classList.add('asc-added');
-      addMainBtn.disabled = true;
-      setTimeout(function() {
-        addMainBtn.textContent = addLabel;
-        addMainBtn.classList.remove('asc-added');
-        addMainBtn.disabled = !p.in_stock;
-      }, 1800);
-    });
-
-    return wrapper;
-  }
-
-  /* ---- Product card ---- */
-  function buildCard(p, idx) {
-    var imgEl;
-    if (p.image) {
-      imgEl = el('img', { src: p.image, alt: p.name || '', className: 'asc-card-image', loading: 'lazy', width: '88', height: '88' });
-    } else {
-      imgEl = el('div', { className: 'asc-card-image' }, p.emoji || '📦');
-    }
-
-    var nameLink = el('a', { href: p.permalink || '#' }, p.name || '');
-    var nameEl   = el('div', { className: 'asc-card-name' }, nameLink);
-    var bodyChildren = [nameEl];
-
-    if (p.ai_reason) {
-      bodyChildren.push(el('p', { className: 'asc-card-reason' }, p.ai_reason));
-    }
-
-    /* Use price_display (= price_html). NEVER render prices.price — it is price-per-gram
-       for weighted products (₪0.19 instead of ₪37.80). */
-    var priceEl = el('div', { className: 'asc-card-price' });
-    priceEl.innerHTML = p.price_display || p.price_html || '';
-    bodyChildren.push(priceEl);
-
-    /* R5: promotion badge — only when on_sale = true from catalogue; never faked */
-    if (p.on_sale) {
-      bodyChildren.push(el('span', { className: 'asc-promo-badge' }, '🏷 מבצע'));
-    }
-
-    var stockEl = el('span', {
-      className: 'asc-stock-badge ' + (p.in_stock ? 'in-stock' : 'out-of-stock'),
-    }, p.in_stock ? (i18n.inStock || 'במלאי') : (i18n.outOfStock || 'אזל מהמלאי'));
-    bodyChildren.push(stockEl);
-
-    var actionsEl = el('div', { className: 'asc-card-actions' }, buildIntegratedBtn(p));
-    bodyChildren.push(actionsEl);
-
-    var body = el('div', { className: 'asc-card-body' }, ...bodyChildren);
-    var cardClass = 'asc-card' + (p.on_sale ? ' asc-promo' : '');
-
-    /* R5: out-of-stock with substitute → full-width card + inline substitute row */
-    if (!p.in_stock && p.substitute) {
-      var sub = p.substitute;
-      var subPriceEl = el('div', { className: 'asc-substitute-price' });
-      subPriceEl.innerHTML = sub.price_display || sub.price_html || '';
-
-      var subAddBtn = el('button', {
-        type: 'button',
-        className: 'asc-integrated-add asc-substitute-add',
-        'data-id': String(sub.id),
-        disabled: sub.in_stock ? null : 'disabled',
-        'aria-label': (i18n.addToCart || 'הוספה לסל') + ': ' + sub.name,
-      }, i18n.addToCart || 'הוספה לסל');
-      (function(btn, addLabel) {
-        btn.addEventListener('click', function() {
-          btn.textContent = i18n.addedToCart || 'נוסף!';
-          btn.classList.add('asc-added');
-          btn.disabled = true;
-          setTimeout(function() {
-            btn.textContent = addLabel;
-            btn.classList.remove('asc-added');
-            btn.disabled = !sub.in_stock;
-          }, 1800);
+      /* ---- Mobile keyboard resize (visualViewport API) ---- */
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', function () {
+          if (!isOpen) return;
+          var vvH = window.visualViewport.height;
+          var vvOff = window.visualViewport.offsetTop;
+          /* On mobile bottom-sheet: keep the drawer inside the visible viewport */
+          if (window.innerWidth <= 539) {
+            drawer.style.maxHeight = (vvH - 16) + 'px';
+            drawer.style.bottom = vvOff + 'px';
+          }
         });
-      })(subAddBtn, i18n.addToCart || 'הוספה לסל');
+        window.visualViewport.addEventListener('scroll', function () {
+          if (!isOpen) return;
+          if (window.innerWidth <= 539) {
+            drawer.style.bottom = window.visualViewport.offsetTop + 'px';
+          }
+        });
+      }
 
-      var subBlock = el('div', { className: 'asc-substitute-block' },
-        el('span', { className: 'asc-substitute-label' }, '↩ חלופה:'),
-        el('div', { className: 'asc-substitute-info' },
-          el('div', { className: 'asc-substitute-name' }, sub.name),
-          el('div', { className: 'asc-substitute-reason' }, sub.reason || '')
-        ),
-        subPriceEl,
-        subAddBtn
-      );
+      function detectSiteHeaderHeight() {
+        var sels = ['.site-header', '#masthead', '#site-header', 'header[role="banner"]', '.header-main', '#header', 'header.header'];
+        for (var i = 0; i < sels.length; i++) {
+          var h = document.querySelector(sels[i]);
+          if (h) {
+            var r = h.getBoundingClientRect();
+            if (r.bottom > 10 && r.bottom < 300) return Math.round(r.bottom);
+          }
+        }
+        return 0;
+      }
 
-      var mainRow = el('div', { className: 'asc-card-main' }, imgEl, body);
-      return el('div', { className: cardClass + ' asc-has-sub', role: 'listitem', tabindex: '0' }, mainRow, subBlock);
-    }
+      function openDrawer() {
+        if (isOpen) return;
+        isOpen = true;
+        var hh = detectSiteHeaderHeight();
+        document.documentElement.style.setProperty('--asc-header-offset', hh + 'px');
+        overlay.classList.add('asc-visible');
+        drawer.classList.add('asc-open');
+        searchInput.focus();
+        document.body.style.overflow = 'hidden';
+      }
 
-    return el('div', { className: cardClass, role: 'listitem', tabindex: '0' }, imgEl, body);
-  }
+      function closeDrawer() {
+        if (!isOpen) return;
+        isOpen = false;
+        overlay.classList.remove('asc-visible');
+        drawer.classList.remove('asc-open');
+        document.body.style.overflow = '';
+        /* reset mobile keyboard resize overrides */
+        drawer.style.maxHeight = '';
+        drawer.style.bottom = '';
+        cancelPending();
+      }
 
-  /* ---- Options modal ---- */
-  function openOptionsModal(p) {
-    modalTitle.textContent = p.name;
-    while (modalBody.firstChild) modalBody.removeChild(modalBody.firstChild);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isOpen) closeDrawer();
+      });
 
-    /* Product summary row */
-    var imgEl;
-    if (p.image) {
-      imgEl = el('img', { src: p.image, alt: p.name || '', className: 'asc-modal-img', loading: 'lazy' });
-    } else {
-      imgEl = el('div', { className: 'asc-modal-img' }, p.emoji || '📦');
-    }
+      /* Intercept native search inputs */
+      function interceptSearchForms() {
+        var selectors = ['input[type="search"][name="s"]', '.search-field', '.wp-block-search__input', 'input.search-input'];
+        document.querySelectorAll(selectors.join(',')).forEach(function (input) {
+          if (input.dataset.ascHijacked) return;
+          input.dataset.ascHijacked = 'true';
+          input.classList.add('asc-native-hidden-input');
+          input.addEventListener('focus', function () {
+            openDrawer();
+            searchInput.value = input.value;
+            if (input.value.trim().length >= 2) runSearch(input.value.trim());
+          });
+          var form = input.closest('form');
+          if (form) {
+            form.addEventListener('submit', function (e) {
+              e.preventDefault();
+              openDrawer();
+              if (searchInput.value.trim().length >= 2) runSearch(searchInput.value.trim());
+            });
+          }
+        });
+      }
+      interceptSearchForms();
+      if (window.MutationObserver) {
+        new MutationObserver(interceptSearchForms).observe(document.body, { childList: true, subtree: true });
+      }
 
-    var priceEl = el('div', { className: 'asc-modal-product-price' });
-    priceEl.innerHTML = p.price_display || p.price_html || '';
+      /* Header search trigger button */
+      var openBtn = document.getElementById('open-search-btn');
+      if (openBtn) openBtn.addEventListener('click', openDrawer);
 
-    var productInfo = el('div', { className: 'asc-modal-product-info' });
-    productInfo.appendChild(el('div', { className: 'asc-modal-product-name' }, p.name));
-    if (p.weight_display) {
-      productInfo.appendChild(el('div', { className: 'asc-modal-product-weight' }, p.weight_display));
-    }
-    productInfo.appendChild(priceEl);
-    if (p.price_per_unit) {
-      productInfo.appendChild(el('div', { className: 'asc-modal-product-unit-price' }, p.price_per_unit));
-    }
+      searchInput.addEventListener('input', function () {
+        var q = searchInput.value.trim();
+        if (searchTimer) clearTimeout(searchTimer);
+        if (q.length < 2) { setStatus(''); clearResults(); hideAiBar(); clearChips(); return; }
+        renderSkeletons(INITIAL_SHOW);
+        searchTimer = setTimeout(function () { runSearch(q); }, 300);
+      });
 
-    modalBody.appendChild(el('div', { className: 'asc-modal-product-row' }, imgEl, productInfo));
+      /* ---- Two-track search ---- */
+      function runSearch(q) {
+        currentQuery = q; currentAll = []; shownCount = 0; fullDone = false;
+        cancelPending(); clearChips(); setStatus(''); renderSkeletons(INITIAL_SHOW); hideAiBar();
 
-    /* Option groups with chip selectors */
-    var selections = {};
-    if (p.options && p.options.length) {
-      p.options.forEach(function(opt) {
-        selections[opt.id] = null;
+        var abortA = newAbort(); var abortB = newAbort();
+        aborts = [abortA, abortB];
 
-        var labelEl = el('div', { className: 'asc-modal-option-label' }, opt.label);
-        if (opt.required) {
-          labelEl.appendChild(el('span', { className: 'asc-modal-required-badge' },
-            i18n.required || 'חובה'));
+        /* Track B: full AI search */
+        fetchSearch(q, { signal: abortB.signal, perPage: 12 })
+          .then(function (data) {
+            if (currentQuery !== q) return;
+            fullDone = true;
+            try { abortA.abort(); } catch(e) {}
+            hideAiBar();
+            renderResults(data.products || []);
+            renderChips(data.follow_ups || []);
+            if (!data.products || !data.products.length) setStatus(i18n.noResults || 'לא נמצאו מוצרים');
+          })
+          .catch(function (err) {
+            if (currentQuery !== q || (err && err.name === 'AbortError')) return;
+            hideAiBar();
+            setStatus(i18n.errorAdding || 'שגיאה בחיפוש', true);
+          });
+
+        /* Track A: provisional (fast) */
+        fetchSearch(q, { signal: abortA.signal, perPage: INITIAL_SHOW, provisional: true })
+          .then(function (data) {
+            if (currentQuery !== q || fullDone) return;
+            renderResults(data.products || []);
+            if (data.source === 'cloud' || data.source === 'ai' || data.source === 'cloud_v3') showAiBar();
+          })
+          .catch(function () { /* provisional failures are silent */ });
+      }
+
+      function newAbort() {
+        if (typeof AbortController !== 'undefined') return new AbortController();
+        return { signal: undefined, abort: function() {} };
+      }
+
+      function cancelPending() {
+        aborts.forEach(function (a) { try { a.abort(); } catch(e) {} });
+        aborts = [];
+        if (aiBarTimer) { clearInterval(aiBarTimer); aiBarTimer = null; }
+      }
+
+      function fetchSearch(q, opts) {
+        var perPage = opts.perPage || 12;
+        var url = (cfg.restUrl || '/wp-json/asc/v1') + '/search?q=' + encodeURIComponent(q) + '&per_page=' + perPage;
+        if (opts.provisional) url += '&provisional=1';
+        return fetch(url, { headers: { 'X-WP-Nonce': cartNonce }, signal: opts.signal })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+      }
+
+      /* ---- AI indicator ---- */
+      function showAiBar() {
+        var phase = 0;
+        aiText.textContent = AI_MSGS[0];
+        aiBar.classList.add('asc-active');
+        aiBarTimer = setInterval(function () {
+          phase = (phase + 1) % AI_MSGS.length;
+          aiText.textContent = AI_MSGS[phase];
+        }, 1300);
+      }
+
+      function hideAiBar() {
+        aiBar.classList.remove('asc-active');
+        if (aiBarTimer) { clearInterval(aiBarTimer); aiBarTimer = null; }
+      }
+
+      /* ---- Render ---- */
+      function clearResults() {
+        while (resultsEl.firstChild) resultsEl.removeChild(resultsEl.firstChild);
+        currentAll = []; shownCount = 0;
+      }
+
+      function renderResults(products) {
+        clearResults();
+        if (!products.length) return;
+        currentAll = products;
+        products.slice(0, INITIAL_SHOW).forEach(function (p) { resultsEl.appendChild(buildCard(p)); });
+        shownCount = Math.min(products.length, INITIAL_SHOW);
+        if (products.length > INITIAL_SHOW) resultsEl.appendChild(buildShowMoreBtn(products.length - INITIAL_SHOW));
+      }
+
+      function buildShowMoreBtn(remaining) {
+        var label = (i18n.showMore || 'הצג {n} תוצאות נוספות').replace('{n}', remaining);
+        var btn = el('button', { type: 'button', className: 'asc-show-more' }, label);
+        btn.addEventListener('click', function () {
+          currentAll.slice(INITIAL_SHOW).forEach(function (p) { resultsEl.insertBefore(buildCard(p), btn); });
+          btn.remove();
+        });
+        return btn;
+      }
+
+      function renderSkeletons(n) {
+        clearResults();
+        for (var i = 0; i < n; i++) resultsEl.appendChild(buildSkeleton());
+      }
+
+      function buildSkeleton() {
+        return el('div', { className: 'asc-card asc-skeleton', role: 'listitem', 'aria-hidden': 'true' },
+          el('div', { className: 'asc-card-image' }),
+          el('div', { className: 'asc-card-body' },
+            el('span', { className: 'asc-skel-line' }),
+            el('span', { className: 'asc-skel-line asc-skel-sm' }),
+            el('span', { className: 'asc-skel-line asc-skel-sm' }),
+            el('span', { className: 'asc-skel-btn' })
+          )
+        );
+      }
+
+      function buildCard(p) {
+        var imgEl = el('img', { src: p.image || '', alt: p.name || '', className: 'asc-card-image', loading: 'lazy', width: '88', height: '88' });
+        var nameEl = el('div', { className: 'asc-card-name' }, el('a', { href: p.permalink || '#' }, p.name || ''));
+        var bodyChildren = [nameEl];
+
+        if (p.ai_reason) bodyChildren.push(el('div', { className: 'asc-card-reason' }, p.ai_reason));
+
+        var priceEl = el('div', { className: 'asc-card-price' });
+        priceEl.innerHTML = p.price_html || '';
+        bodyChildren.push(priceEl);
+
+        if (p.is_weighted && p.price_note) bodyChildren.push(el('div', { className: 'asc-card-weight-note' }, '⚠ ' + p.price_note));
+
+        var stockClass = p.in_stock ? 'in-stock' : 'out-of-stock';
+        var stockLabel = p.in_stock ? (i18n.inStock || 'במלאי') : (i18n.outOfStock || 'אזל מהמלאי');
+        bodyChildren.push(el('span', { className: 'asc-stock-badge ' + stockClass }, stockLabel));
+
+        var selectedAttrs = {};
+        if (p.type === 'variable' && p.attributes && p.attributes.length) {
+          var varWrapper = el('div', { className: 'asc-variations' });
+          p.attributes.forEach(function (attr) {
+            var sel = el('select', { className: 'asc-variation-select', 'aria-label': attr.label, 'data-attr': attr.name });
+            sel.appendChild(el('option', { value: '' }, attr.label));
+            (attr.options || []).forEach(function (opt) { sel.appendChild(el('option', { value: opt }, opt)); });
+            sel.addEventListener('change', function () { selectedAttrs[attr.name] = sel.value; });
+            varWrapper.appendChild(sel);
+          });
+          bodyChildren.push(varWrapper);
         }
 
-        var choicesEl = el('div', { className: 'asc-modal-choices' });
-        opt.choices.forEach(function(choice) {
-          var chip = el('button', {
-            type: 'button',
-            className: 'asc-opt-chip',
-            'data-opt': opt.id,
-            'data-val': choice,
-          }, choice);
-          chip.addEventListener('click', function() {
-            choicesEl.querySelectorAll('.asc-opt-chip').forEach(function(c) {
-              c.classList.remove('asc-selected');
-            });
-            chip.classList.add('asc-selected');
-            selections[opt.id] = choice;
-            validate();
+        var initQty = (p.suggest_qty && p.suggest_qty > 1) ? String(p.suggest_qty) : '1';
+        var qtyInput = el('input', { type: 'number', className: 'asc-qty-input', value: initQty, min: '1', max: '99', 'aria-label': i18n.quantity || 'כמות' });
+        var qtyMinus = el('button', { type: 'button', className: 'asc-qty-btn', 'aria-label': '−' }, '−');
+        var qtyPlus  = el('button', { type: 'button', className: 'asc-qty-btn', 'aria-label': '+' }, '+');
+        qtyMinus.addEventListener('click', function () { var v = parseInt(qtyInput.value, 10) || 1; if (v > 1) qtyInput.value = v - 1; });
+        qtyPlus.addEventListener('click',  function () { var v = parseInt(qtyInput.value, 10) || 1; qtyInput.value = v + 1; });
+        var qtyWrapper = el('div', { className: 'asc-qty-wrapper' }, qtyMinus, qtyInput, qtyPlus);
+
+        var addBtn = el('button', {
+          type: 'button', className: 'asc-add-btn', 'data-id': String(p.id),
+          disabled: p.in_stock ? null : 'disabled',
+          'aria-label': (i18n.addToCart || 'הוסף לסל') + ': ' + p.name,
+        }, i18n.addToCart || 'הוסף לסל');
+        addBtn.addEventListener('click', function () {
+          var qty = parseInt(qtyInput.value, 10) || 1;
+          var variationId = findVariationId(p, selectedAttrs);
+          if (p.type === 'variable' && !variationId) { setStatus(i18n.selectOptions || 'בחר את כל האפשרויות', true); return; }
+          addToCart(p, qty, variationId, addBtn, selectedAttrs);
+        });
+
+        bodyChildren.push(el('div', { className: 'asc-card-actions' }, qtyWrapper, addBtn));
+        var body = el.apply(null, ['div', { className: 'asc-card-body' }].concat(bodyChildren));
+        return el('div', { className: 'asc-card', role: 'listitem', tabindex: '0' }, imgEl, body);
+      }
+
+      function findVariationId(product, selectedAttrs) {
+        if (!product.variations || !product.variations.length) return null;
+        for (var i = 0; i < product.variations.length; i++) {
+          var v = product.variations[i]; var match = true;
+          var keys = Object.keys(v.attributes || {});
+          for (var j = 0; j < keys.length; j++) {
+            var attrName = keys[j]; var attrVal = v.attributes[attrName]; var selected = selectedAttrs[attrName];
+            if (!selected || (attrVal && attrVal !== selected)) { match = false; break; }
+          }
+          if (match) return v.variation_id;
+        }
+        return null;
+      }
+
+      /* ---- Follow-up chips ---- */
+      function renderChips(chips) {
+        while (chipsEl.firstChild) chipsEl.removeChild(chipsEl.firstChild);
+        if (!chips || !chips.length) { chipsEl.classList.remove('asc-visible'); return; }
+        chips.forEach(function (chip) {
+          var label = typeof chip === 'string' ? chip : chip.label;
+          var query = typeof chip === 'string' ? chip : (chip.query || chip.label);
+          var btn = el('button', { type: 'button', className: 'asc-chip' }, label);
+          btn.addEventListener('click', function () { searchInput.value = query; runSearch(query); });
+          chipsEl.appendChild(btn);
+        });
+        chipsEl.classList.add('asc-visible');
+      }
+
+      function clearChips() {
+        while (chipsEl.firstChild) chipsEl.removeChild(chipsEl.firstChild);
+        chipsEl.classList.remove('asc-visible');
+      }
+
+      /* ---- Add to cart (mocked in demo) ---- */
+      function addToCart(product, qty, variationId, btn, attrs) {
+        btn.disabled = true;
+        btn.textContent = i18n.addingToCart || 'מוסיף...';
+        var storeApi = (cfg.storeApi || '/wp-json/wc/store/v1') + '/cart/add-item';
+        var body = { id: variationId || product.id, quantity: qty };
+        fetch(storeApi, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Nonce': cartNonce, 'X-WC-Store-API-Nonce': cartNonce },
+          body: JSON.stringify(body),
+        })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (data) {
+            btn.textContent = i18n.addedToCart || 'נוסף לסל ✓';
+            btn.classList.add('asc-added'); btn.disabled = false;
+            setTimeout(function () { btn.textContent = i18n.addToCart || 'הוסף לסל'; btn.classList.remove('asc-added'); }, 2000);
+          })
+          .catch(function () {
+            btn.textContent = i18n.errorAdding || 'שגיאה';
+            btn.classList.add('asc-error'); btn.disabled = false;
+            setTimeout(function () { btn.textContent = i18n.addToCart || 'הוסף לסל'; btn.classList.remove('asc-error'); }, 2500);
           });
-          choicesEl.appendChild(chip);
-        });
-
-        modalBody.appendChild(el('div', { className: 'asc-modal-option-group' }, labelEl, choicesEl));
-      });
-    }
-
-    /* Validation message */
-    var validationEl = el('div', { className: 'asc-modal-validation' },
-      i18n.selectOptions || 'יש לבחור את כל האפשרויות');
-    modalBody.appendChild(validationEl);
-
-    /* Full-width add-to-cart button */
-    var addBtn = el('button', {
-      type: 'button',
-      className: 'asc-modal-add-btn',
-      disabled: 'disabled',
-    }, i18n.addToCart || 'הוספה לסל');
-
-    function validate() {
-      var allRequired = true;
-      var anyTouched = false;
-      if (p.options) {
-        p.options.forEach(function(opt) {
-          if (selections[opt.id] !== null) anyTouched = true;
-          if (opt.required && selections[opt.id] === null) allRequired = false;
-        });
       }
-      addBtn.disabled = !allRequired;
-      var showValidation = anyTouched && !allRequired;
-      validationEl.classList.toggle('asc-visible', showValidation);
-      return allRequired;
-    }
 
-    addBtn.addEventListener('click', function() {
-      if (!validate()) {
-        validationEl.classList.add('asc-visible');
-        return;
+      function setStatus(msg, isError) {
+        statusBar.textContent = msg || '';
+        statusBar.className = 'asc-status' + (isError ? ' asc-error' : '');
       }
-      var added = i18n.addedToCart || 'נוסף!';
-      addBtn.textContent = added;
-      addBtn.classList.add('asc-added');
-      addBtn.disabled = true;
-      setTimeout(function() { closeOptionsModal(); }, 1200);
-    });
+    })();
+  </script>
 
-    modalBody.appendChild(addBtn);
-
-    /* Show modal */
-    modalEl.setAttribute('aria-label', p.name);
-    modalOverlay.setAttribute('aria-hidden', 'false');
-    modalOverlay.classList.add('asc-visible');
-    setTimeout(function() { modalCloseBtn.focus(); }, 50);
-  }
-
-  function closeOptionsModal() {
-    modalOverlay.classList.remove('asc-visible');
-    modalOverlay.setAttribute('aria-hidden', 'true');
-  }
-
-  /* ---- AI bar (processing indicator while Track B is in flight) ---- */
-  var aiMsgIdx = 0;
-  function showAiBar() {
-    aiMsgIdx = 0;
-    aiText.textContent = AI_MSGS[0];
-    aiBar.classList.add('asc-active');
-    if (aiBarTimer) clearInterval(aiBarTimer);
-    aiBarTimer = setInterval(function() {
-      aiMsgIdx = (aiMsgIdx + 1) % AI_MSGS.length;
-      aiText.textContent = AI_MSGS[aiMsgIdx];
-    }, 1300);
-  }
-  function hideAiBar() {
-    if (aiBarTimer) { clearInterval(aiBarTimer); aiBarTimer = null; }
-    aiBar.classList.remove('asc-active');
-  }
-
-  /* R5: AI message removed from top banner. Guiding sentence renders inside resultsEl via renderGrouped(). */
-  function renderAiMessage() { /* no-op — kept for safety in case of stray calls */ }
-
-  /* ---- Follow-up chips ---- */
-  function renderChips(chips) {
-    while (chipsEl.firstChild) chipsEl.removeChild(chipsEl.firstChild);
-    if (!chips || !chips.length) { chipsEl.classList.remove('asc-visible'); return; }
-    chips.forEach(function(text) {
-      var chip = el('button', { type: 'button', className: 'asc-chip' }, text);
+  <script>
+    /* ---- Wire up hint chips to open drawer + run search ---- */
+    document.querySelectorAll('.hint-chip[data-query]').forEach(function(chip) {
       chip.addEventListener('click', function() {
-        searchInput.value = text;
-        runSearch(text);
+        var q = chip.getAttribute('data-query');
+        /* open drawer by focusing the native search input (intercepted by drawer JS) */
+        var native = document.querySelector('input[type="search"][name="s"]');
+        if (native) {
+          native.value = q;
+          native.dispatchEvent(new Event('focus'));
+        }
       });
-      chipsEl.appendChild(chip);
     });
-    chipsEl.classList.add('asc-visible');
-  }
-  function clearChips() {
-    while (chipsEl.firstChild) chipsEl.removeChild(chipsEl.firstChild);
-    chipsEl.classList.remove('asc-visible');
-  }
+  </script>
 
-  /* ---- Status bar ---- */
-  function setStatus(msg, isError) {
-    statusBar.textContent = '';
-    if (!msg) return;
-    if (typeof msg === 'string' && msg.includes('<')) statusBar.innerHTML = msg;
-    else statusBar.textContent = msg;
-    statusBar.className = 'asc-status' + (isError ? ' asc-error' : '');
-  }
-
-  /* ---- Mobile keyboard resize — drawer shrinks when virtual keyboard opens ---- */
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', function() {
-      if (isOpen && window.innerWidth < 540) {
-        var vvh = Math.round(window.visualViewport.height);
-        drawer.style.maxHeight = Math.round(vvh * 0.96) + 'px';
-      }
-    });
-  }
-
-  /* ================================================================
-     Auto-open on page load with demo query so the interaction is
-     visible immediately. Simulates user typing "גבינה".
-     ================================================================ */
-  window.addEventListener('DOMContentLoaded', function() {
-    setTimeout(function() {
-      openDrawer();
-      searchInput.value = 'גבינה';
-      runSearch('גבינה');
-    }, 400);
-  });
-
-})();
-</script>
 </body>
 </html>
