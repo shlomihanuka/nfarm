@@ -461,6 +461,60 @@
     @media (max-width: 700px) and (min-width: 540px) {
       .asc-results { grid-template-columns: 1fr; }
     }
+
+    /* ===== ASSISTANT PANEL ===== */
+    .asc-assistant-panel {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 20px 12px;
+      background: #f0f7ff;
+      border-bottom: 1px solid #c7dffe;
+      flex-shrink: 0;
+    }
+    .asc-assistant-panel.asc-visible { display: flex; }
+    .asc-assistant-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; color: var(--asc-blue); }
+    .asc-assistant-body { flex: 1; min-width: 0; }
+    .asc-assistant-text { font-size: 0.875rem; color: #1e3a5f; line-height: 1.55; }
+    .asc-assistant-follow-ups { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .asc-assistant-fu {
+      background: #fff; border: 1px solid #93c5fd; color: var(--asc-blue);
+      font-size: 0.78rem; border-radius: 16px; padding: 3px 10px;
+      cursor: pointer; font-family: inherit; transition: background 0.12s;
+    }
+    .asc-assistant-fu:hover { background: var(--asc-blue-light); }
+
+    /* ===== OPTIONS BUTTON + MODAL ===== */
+    .asc-options-btn {
+      background: #fff; color: #374151; border: 1.5px solid #d1d5db;
+      font-family: inherit;
+    }
+    .asc-options-btn:hover { background: #f9fafb; border-color: #6b7280; }
+
+    .asc-modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45); z-index: 100000;
+      align-items: flex-end; justify-content: center;
+    }
+    .asc-modal-overlay.asc-visible { display: flex; }
+    .asc-modal {
+      background: #fff; border-radius: 16px 16px 0 0; padding: 24px 20px 32px;
+      width: 100%; max-width: 480px; direction: rtl;
+    }
+    .asc-modal-title { font-size: 1rem; font-weight: 700; color: #111827; margin-bottom: 4px; }
+    .asc-modal-price { font-size: 0.88rem; color: #6b7280; margin-bottom: 16px; }
+    .asc-modal-label { font-size: 0.82rem; font-weight: 600; color: #374151; margin-bottom: 8px; }
+    .asc-opt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .asc-opt-chip {
+      background: #f3f4f6; border: 2px solid #e5e7eb; border-radius: 10px;
+      padding: 7px 16px; font-size: 0.88rem; color: #374151;
+      cursor: pointer; font-family: inherit; transition: border-color 0.12s, background 0.12s;
+    }
+    .asc-opt-chip.asc-selected { background: #eff6ff; border-color: var(--asc-blue); color: var(--asc-blue); font-weight: 600; }
+    .asc-modal-footer { display: flex; gap: 10px; margin-top: 4px; }
+    .asc-modal-add { flex: 1; background: var(--asc-blue); color: #fff; border: none; border-radius: 10px; padding: 13px; font-size: 0.95rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .asc-modal-add:hover { background: #1d4ed8; }
+    .asc-modal-close-btn { background: #f3f4f6; border: none; border-radius: 10px; padding: 13px 18px; font-size: 0.88rem; font-family: inherit; cursor: pointer; color: #374151; }
   </style>
 </head>
 <body>
@@ -506,8 +560,11 @@
     var MOCK_PRODUCTS = {
       /* keyed by normalised query term */
       'גבינה': [
-        { id: 101, name: 'גבינה צהובה עמק 28% — 400 גרם', permalink: '#', in_stock: true, type: 'simple',
-          price_html: '<span class="woocommerce-Price-amount">18.90 ₪</span>',
+        { id: 101, name: 'גבינה צהובה עמק 28% — נתח / מגורד', permalink: '#', in_stock: true, type: 'simple',
+          requires_options: true, options_url: '#product-101',
+          option_label: 'ברירת חיתוך', option_values: ['נתח', 'מגורד'],
+          weight_note: '₪9.45 / 100 גרם',
+          price_html: '<span class="woocommerce-Price-amount">37.80 ₪</span>',
           image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88"><rect width="88" height="88" rx="8" fill="%23FEF3C7"/><text x="50%25" y="54%25" font-size="36" text-anchor="middle" dominant-baseline="middle">🧀</text></svg>',
           ai_rank: 1, ai_reason: 'הנמכרת ביותר בסופר השבוע — מתאימה לכריכים ולבישול' },
         { id: 102, name: 'גבינה לבנה טרה 5% שומן — 500 גרם', permalink: '#', in_stock: true, type: 'simple',
@@ -643,6 +700,32 @@
       return [];
     }
 
+    function buildMockAssistant(q, products) {
+      var first = q.trim().split(/\s+/)[0];
+      var inStock = products.filter(function(p) { return p.in_stock; }).length;
+      var outOfStock = products.filter(function(p) { return !p.in_stock; }).length;
+      /* question answering */
+      if (q.indexOf('גלוטן') !== -1 || q.indexOf('ללא') !== -1) {
+        return { message: 'לא נמצא מידע אלרגנים מלא בקטלוג עבור כל המוצרים. מוצרים המסומנים "אלרגנים — מכיל" בתיאור הם אמינים; השאר — בדוק ישירות על האריזה.', tone: 'answer', follow_ups: ['מוצרים ללא לקטוז', 'מוצרים ללא גלוטן'] };
+      }
+      if (q.indexOf('הבדל') !== -1 || q.indexOf('לעומת') !== -1 || q.indexOf('השוואה') !== -1) {
+        var names = products.slice(0, 2).map(function(p) { return p.name.split('—')[0].trim(); });
+        if (names.length >= 2) {
+          return { message: 'ההבדל בין ' + names[0] + ' ל' + names[1] + ': המידע המדויק אינו בקטלוג — השווה אחוז שומן ורכיבים על האריזה.', tone: 'answer', follow_ups: [] };
+        }
+      }
+      /* substitute request */
+      if (outOfStock > 0 && inStock > 0) {
+        var outName = (products.find(function(p) { return !p.in_stock; }) || {}).name || '';
+        return { message: outName.split('—')[0].trim() + ' אזל מהמלאי — הצעתי חלופות זמינות מהמדף.', tone: 'suggest', follow_ups: ['חלופות ב-15% שומן', 'חלופות כשרות'] };
+      }
+      /* category browse */
+      if (first === 'גבינה' || q.indexOf('גבינ') !== -1) {
+        return { message: 'מצאתי ' + products.length + ' גבינות. ' + (products[0] ? products[0].name.split('—')[0].trim() + ' היא הנמכרת ביותר השבוע.' : ''), tone: 'suggest', follow_ups: ['גבינה ללא לקטוז', 'גבינה לצלייה'] };
+      }
+      return { message: 'הנה ' + products.length + ' מוצרים עבור "' + q + '".', tone: 'suggest', follow_ups: [] };
+    }
+
     function mockSearchResponse(q, provisional) {
       var all = findProducts(q);
       var products = provisional ? all.slice(0, 4).map(function(p) {
@@ -653,6 +736,7 @@
       }) : all;
       return {
         products: products,
+        assistant: provisional ? { message: '', tone: 'none', follow_ups: [] } : buildMockAssistant(q, all),
         total: all.length,
         pages: 1,
         source: 'cloud_v3',
@@ -801,6 +885,15 @@
       var aiText = el('span', { className: 'asc-ai-text' });
       var aiBar = el('div', { className: 'asc-ai-bar', role: 'status', 'aria-live': 'polite' }, aiDot, aiText);
 
+      /* ---- Assistant message panel (R4) ---- */
+      var assistantIcon = el('span', { className: 'asc-assistant-icon', 'aria-hidden': 'true' }, '✦');
+      var assistantText = el('div', { className: 'asc-assistant-text' });
+      var assistantFUs = el('div', { className: 'asc-assistant-follow-ups' });
+      var assistantBody = el('div', { className: 'asc-assistant-body' }, assistantText, assistantFUs);
+      var assistantPanel = el('div', {
+        className: 'asc-assistant-panel', role: 'status', 'aria-live': 'polite',
+      }, assistantIcon, assistantBody);
+
       var statusBar = el('div', { className: 'asc-status', 'aria-live': 'polite', 'aria-atomic': 'true' });
 
       var resultsEl = el('div', {
@@ -813,7 +906,21 @@
       var drawer = el('div', {
         className: 'asc-drawer', role: 'dialog', 'aria-modal': 'true',
         'aria-label': i18n.drawerLabel || 'חיפוש מוצרים', dir: 'rtl',
-      }, header, aiBar, statusBar, resultsEl, chipsEl);
+      }, header, aiBar, assistantPanel, statusBar, resultsEl, chipsEl);
+
+      /* ---- Options modal (R4) ---- */
+      var modalTitle = el('div', { className: 'asc-modal-title' });
+      var modalPrice = el('div', { className: 'asc-modal-price' });
+      var modalLabel = el('div', { className: 'asc-modal-label' });
+      var modalChips = el('div', { className: 'asc-opt-chips' });
+      var modalAddBtn = el('button', { type: 'button', className: 'asc-modal-add' }, 'הוסף לסל');
+      var modalCloseBtn = el('button', { type: 'button', className: 'asc-modal-close-btn' }, 'ביטול');
+      modalCloseBtn.addEventListener('click', function() { modalOverlay.classList.remove('asc-visible'); });
+      var modalFooter = el('div', { className: 'asc-modal-footer' }, modalAddBtn, modalCloseBtn);
+      var modal = el('div', { className: 'asc-modal' }, modalTitle, modalPrice, modalLabel, modalChips, modalFooter);
+      var modalOverlay = el('div', { className: 'asc-modal-overlay' }, modal);
+      modalOverlay.addEventListener('click', function(e) { if (e.target === modalOverlay) modalOverlay.classList.remove('asc-visible'); });
+      document.body.appendChild(modalOverlay);
 
       document.body.appendChild(overlay);
       document.body.appendChild(drawer);
@@ -920,6 +1027,7 @@
       function runSearch(q) {
         currentQuery = q; currentAll = []; shownCount = 0; fullDone = false;
         cancelPending(); clearChips(); setStatus(''); renderSkeletons(INITIAL_SHOW); hideAiBar();
+        clearAssistant();
 
         var abortA = newAbort(); var abortB = newAbort();
         aborts = [abortA, abortB];
@@ -931,6 +1039,7 @@
             fullDone = true;
             try { abortA.abort(); } catch(e) {}
             hideAiBar();
+            renderAssistant(data.assistant);
             renderResults(data.products || []);
             renderChips(data.follow_ups || []);
             if (!data.products || !data.products.length) setStatus(i18n.noResults || 'לא נמצאו מוצרים');
@@ -984,6 +1093,60 @@
       function hideAiBar() {
         aiBar.classList.remove('asc-active');
         if (aiBarTimer) { clearInterval(aiBarTimer); aiBarTimer = null; }
+      }
+
+      /* ---- Assistant message (R4) ---- */
+      function renderAssistant(assistant) {
+        if (!assistant || assistant.tone === 'none' || !assistant.message) {
+          assistantPanel.classList.remove('asc-visible');
+          return;
+        }
+        assistantText.textContent = assistant.message;
+        while (assistantFUs.firstChild) assistantFUs.removeChild(assistantFUs.firstChild);
+        if (assistant.follow_ups && assistant.follow_ups.length) {
+          assistant.follow_ups.forEach(function(fu) {
+            var label = typeof fu === 'string' ? fu : fu.label;
+            var query = typeof fu === 'string' ? fu : (fu.query || fu.label);
+            var btn = el('button', { type: 'button', className: 'asc-assistant-fu' }, label);
+            btn.addEventListener('click', function() { searchInput.value = query; runSearch(query); });
+            assistantFUs.appendChild(btn);
+          });
+        }
+        assistantPanel.classList.add('asc-visible');
+      }
+
+      function clearAssistant() {
+        assistantPanel.classList.remove('asc-visible');
+        assistantText.textContent = '';
+        while (assistantFUs.firstChild) assistantFUs.removeChild(assistantFUs.firstChild);
+      }
+
+      /* ---- Options modal (R4) ---- */
+      function openOptionsModal(product) {
+        modalTitle.textContent = product.name;
+        modalPrice.textContent = '';
+        if (product.weight_note) modalPrice.textContent = product.weight_note;
+        modalLabel.textContent = product.option_label || 'בחר אפשרות';
+        while (modalChips.firstChild) modalChips.removeChild(modalChips.firstChild);
+        var selectedOption = null;
+        var chips = [];
+        (product.option_values || []).forEach(function(val) {
+          var chip = el('button', { type: 'button', className: 'asc-opt-chip' }, val);
+          chip.addEventListener('click', function() {
+            chips.forEach(function(c) { c.classList.remove('asc-selected'); });
+            chip.classList.add('asc-selected');
+            selectedOption = val;
+          });
+          chips.push(chip);
+          modalChips.appendChild(chip);
+        });
+        modalAddBtn.onclick = function() {
+          if (!selectedOption) { return; }
+          modalOverlay.classList.remove('asc-visible');
+          setStatus('נוסף: ' + product.name + ' (' + selectedOption + ')');
+          setTimeout(function() { setStatus(''); }, 2000);
+        };
+        modalOverlay.classList.add('asc-visible');
       }
 
       /* ---- Render ---- */
@@ -1066,17 +1229,28 @@
         qtyPlus.addEventListener('click',  function () { var v = parseInt(qtyInput.value, 10) || 1; qtyInput.value = v + 1; });
         var qtyWrapper = el('div', { className: 'asc-qty-wrapper' }, qtyMinus, qtyInput, qtyPlus);
 
-        var addBtn = el('button', {
-          type: 'button', className: 'asc-add-btn', 'data-id': String(p.id),
-          disabled: p.in_stock ? null : 'disabled',
-          'aria-label': (i18n.addToCart || 'הוסף לסל') + ': ' + p.name,
-        }, i18n.addToCart || 'הוסף לסל');
-        addBtn.addEventListener('click', function () {
-          var qty = parseInt(qtyInput.value, 10) || 1;
-          var variationId = findVariationId(p, selectedAttrs);
-          if (p.type === 'variable' && !variationId) { setStatus(i18n.selectOptions || 'בחר את כל האפשרויות', true); return; }
-          addToCart(p, qty, variationId, addBtn, selectedAttrs);
-        });
+        var addBtn;
+        if (p.requires_options) {
+          /* "Select options" products (e.g. weighted cheeses) → show אפשרויות button */
+          addBtn = el('button', {
+            type: 'button', className: 'asc-add-btn asc-options-btn', 'data-id': String(p.id),
+            disabled: p.in_stock ? null : 'disabled',
+            'aria-label': 'אפשרויות: ' + p.name,
+          }, 'אפשרויות');
+          addBtn.addEventListener('click', function () { openOptionsModal(p); });
+        } else {
+          addBtn = el('button', {
+            type: 'button', className: 'asc-add-btn', 'data-id': String(p.id),
+            disabled: p.in_stock ? null : 'disabled',
+            'aria-label': (i18n.addToCart || 'הוסף לסל') + ': ' + p.name,
+          }, i18n.addToCart || 'הוסף לסל');
+          addBtn.addEventListener('click', function () {
+            var qty = parseInt(qtyInput.value, 10) || 1;
+            var variationId = findVariationId(p, selectedAttrs);
+            if (p.type === 'variable' && !variationId) { setStatus(i18n.selectOptions || 'בחר את כל האפשרויות', true); return; }
+            addToCart(p, qty, variationId, addBtn, selectedAttrs);
+          });
+        }
 
         bodyChildren.push(el('div', { className: 'asc-card-actions' }, qtyWrapper, addBtn));
         var body = el.apply(null, ['div', { className: 'asc-card-body' }].concat(bodyChildren));
